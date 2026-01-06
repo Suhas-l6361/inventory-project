@@ -1,0 +1,80 @@
+service: updated-apis
+
+useDotenv: true
+
+provider:
+  name: aws
+  runtime: nodejs20.x
+  region: ap-south-1
+  versionFunctions: false
+  environment:
+    FIREBASE_API_KEY: ${env:FIREBASE_API_KEY, ''}
+    FIREBASE_SA_JSON: ${env:FIREBASE_SA_JSON, ''}
+    DB_HOST: ${env:DB_HOST, 'inspire-edge-db.cnawwwkeyq7q.ap-south-1.rds.amazonaws.com'}
+    DB_USER: ${env:DB_USER, 'teacherlink_user'}
+    DB_PASSWORD: ${env:DB_PASSWORD, 'Inspireedge2024'}
+    DB_DATABASE: ${env:DB_DATABASE, 'tea'}
+
+functions:
+  jobPosting:
+    handler: jobPosting.handler
+    events:
+      - http:
+          path: jobPosting
+          method: ANY
+          cors: true
+  coinRedeem:
+    handler: coinRedeem.handler
+    events:
+      - http:
+          path: coinRedeem
+          method: ANY
+          cors: true
+  jobClose:
+    handler: jobClose.handler
+    events:
+      - http:
+          path: jobClose
+          method: ANY
+          cors: true
+  couponGeneration:
+    handler: couponGeneration.handler
+    events:
+      - http:
+          path: couponGeneration
+          method: any
+          cors: true
+  login:
+    handler: login.handler
+    events:
+      - http:
+          path: login
+          method: ANY
+          cors: true
+
+plugins:
+  - serverless-offline
+
+package:
+  individually: true
+  patterns:
+    - '!tests/**'
+    - '!docs/**'
+    - '!**/.git/**'
+    - '!**/.serverless/**'
+    - '!**/.vscode/**'
+    - '!**/.env'
+    - '!**/.env.*'
+    - '!**/env.template'
+    - '!**/README.md'
+    - '!**/*.md'
+    - '!**/package-lock.json'
+    - '!**/yarn.lock'
+    - '!**/.DS_Store'
+    - '!**/build/**'
+    - '!**/dist/**'
+    - '!**/*.test.js'
+    - '!**/*.spec.js'
+    - 'node_modules/**'
+    - '!node_modules/.bin/**'
+    - '!node_modules/aws-sdk/**'

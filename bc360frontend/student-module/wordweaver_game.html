@@ -1,0 +1,1270 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>WordWeaver: Build the Story</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        /* Header */
+        .header {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            padding: 1rem;
+            box-shadow: 0 2px 20px rgba(0, 0, 0, 0.1);
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+        }
+
+        .header-content {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        .logo {
+            font-size: 1.5rem;
+            font-weight: bold;
+            color: #4a5568;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .logo::before {
+            content: "✍️";
+            font-size: 2rem;
+        }
+
+        .stats {
+            display: flex;
+            gap: 1rem;
+            align-items: center;
+        }
+
+        .stat-item {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            background: #f7fafc;
+            padding: 0.5rem 1rem;
+            border-radius: 25px;
+            font-weight: 600;
+            color: #2d3748;
+        }
+
+        .stat-item::before {
+            font-size: 1.2rem;
+        }
+
+        .coins::before {
+            content: "💰";
+        }
+
+        .streak::before {
+            content: "🔥";
+        }
+
+        .theme::before {
+            content: "🎨";
+        }
+
+        /* Main Container */
+        .main-container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 1rem;
+            display: grid;
+            grid-template-columns: 1fr 350px;
+            gap: 1rem;
+            min-height: calc(100vh - 100px);
+        }
+
+        /* Game Area */
+        .game-area {
+            background: white;
+            border-radius: 15px;
+            padding: 2rem;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .game-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 2rem;
+            padding-bottom: 1rem;
+            border-bottom: 2px solid #e2e8f0;
+        }
+
+        .theme-title {
+            font-size: 1.5rem;
+            font-weight: bold;
+            color: #2d3748;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .sentence-counter {
+            display: flex;
+            gap: 0.5rem;
+            align-items: center;
+            background: #f7fafc;
+            padding: 0.5rem 1rem;
+            border-radius: 25px;
+            font-weight: 600;
+            color: #4a5568;
+        }
+
+        /* Sentence Canvas */
+        .sentence-canvas {
+            background: linear-gradient(135deg, #f7fafc, #edf2f7);
+            border-radius: 15px;
+            padding: 2rem;
+            margin-bottom: 2rem;
+            border: 3px dashed #cbd5e0;
+            min-height: 200px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+        }
+
+        .sentence-text {
+            font-size: 1.8rem;
+            line-height: 1.6;
+            color: #2d3748;
+            text-align: center;
+            font-weight: 500;
+        }
+
+        .blank {
+            display: inline-block;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+            padding: 0.5rem 1rem;
+            border-radius: 8px;
+            margin: 0 0.3rem;
+            min-width: 80px;
+            min-height: 40px;
+            border: 2px dashed rgba(255, 255, 255, 0.5);
+            cursor: pointer;
+            transition: all 0.3s ease;
+            position: relative;
+            font-weight: 600;
+        }
+
+        .blank:hover {
+            transform: scale(1.05);
+            box-shadow: 0 4px 15px rgba(102, 126, 234, 0.3);
+        }
+
+        .blank.filled {
+            background: linear-gradient(135deg, #48bb78, #38a169);
+            border: 2px solid #2f855a;
+        }
+
+        .blank.shake {
+            animation: shake 0.5s ease-in-out;
+        }
+
+        .blank.correct {
+            animation: correctPulse 0.6s ease-in-out;
+        }
+
+        /* Control Panel */
+        .control-panel {
+            background: white;
+            border-radius: 15px;
+            padding: 1rem;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+        }
+
+        /* Action Buttons */
+        .action-buttons {
+            display: flex;
+            gap: 0.5rem;
+            flex-direction: column;
+            margin-bottom: 1rem;
+            padding-bottom: 1rem;
+            border-bottom: 2px solid #e2e8f0;
+        }
+
+        .btn {
+            padding: 0.75rem 1.5rem;
+            border: none;
+            border-radius: 8px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-size: 1rem;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+            box-shadow: 0 4px 15px rgba(102, 126, 234, 0.3);
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(102, 126, 234, 0.4);
+        }
+
+        .btn-secondary {
+            background: #e2e8f0;
+            color: #4a5568;
+        }
+
+        .btn-secondary:hover {
+            background: #cbd5e0;
+        }
+
+        .btn-success {
+            background: linear-gradient(135deg, #48bb78, #38a169);
+            color: white;
+            box-shadow: 0 4px 15px rgba(72, 187, 120, 0.3);
+        }
+
+        .btn-success:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(72, 187, 120, 0.4);
+        }
+
+        /* Word Bank */
+        .word-bank {
+            background: #f7fafc;
+            border-radius: 10px;
+            padding: 1rem;
+            border: 2px dashed #cbd5e0;
+            max-height: 400px;
+            overflow-y: auto;
+        }
+
+        .bank-title {
+            font-weight: bold;
+            margin-bottom: 1rem;
+            color: #2d3748;
+            text-align: center;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+        }
+
+        .bank-title::before {
+            content: "📚";
+            font-size: 1.2rem;
+        }
+
+        .words-container {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 0.5rem;
+        }
+
+        .word-item {
+            background: linear-gradient(135deg, #ed8936, #dd6b20);
+            color: white;
+            padding: 0.6rem;
+            border-radius: 8px;
+            cursor: grab;
+            font-weight: 600;
+            text-align: center;
+            transition: all 0.3s ease;
+            user-select: none;
+            font-size: 0.9rem;
+            border: none;
+            box-shadow: 0 2px 8px rgba(237, 137, 54, 0.3);
+        }
+
+        .word-item:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(237, 137, 54, 0.4);
+        }
+
+        .word-item:active {
+            cursor: grabbing;
+            transform: scale(0.95);
+        }
+
+        .word-item.dragging {
+            opacity: 0.5;
+            transform: rotate(5deg);
+        }
+
+        .word-item.used {
+            opacity: 0.3;
+            cursor: not-allowed;
+            background: #a0aec0;
+        }
+
+        /* Theme Selector */
+        .theme-selector {
+            background: #f7fafc;
+            border-radius: 10px;
+            padding: 1rem;
+            border: 2px dashed #cbd5e0;
+        }
+
+        .theme-title-selector {
+            font-weight: bold;
+            margin-bottom: 1rem;
+            color: #2d3748;
+            text-align: center;
+        }
+
+        .themes-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 0.5rem;
+        }
+
+        .theme-btn {
+            background: linear-gradient(135deg, #9f7aea, #805ad5);
+            color: white;
+            padding: 0.75rem;
+            border-radius: 8px;
+            border: none;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            font-size: 0.9rem;
+            text-align: center;
+        }
+
+        .theme-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(159, 122, 234, 0.4);
+        }
+
+        .theme-btn.active {
+            background: linear-gradient(135deg, #48bb78, #38a169);
+            box-shadow: 0 4px 12px rgba(72, 187, 120, 0.4);
+        }
+
+        /* Toast Messages */
+        .toast-container {
+            position: fixed;
+            top: 100px;
+            right: 20px;
+            z-index: 2000;
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+        }
+
+        .toast {
+            background: linear-gradient(135deg, #48bb78, #38a169);
+            color: white;
+            padding: 1rem 1.5rem;
+            border-radius: 10px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+            animation: slideInRight 0.5s ease, fadeOut 0.5s ease 2.5s forwards;
+            font-weight: 600;
+            max-width: 300px;
+        }
+
+        .toast.error {
+            background: linear-gradient(135deg, #e53e3e, #c53030);
+        }
+
+        .toast.warning {
+            background: linear-gradient(135deg, #ed8936, #dd6b20);
+        }
+
+        .toast.bonus {
+            background: linear-gradient(135deg, #9f7aea, #805ad5);
+        }
+
+        /* Animations */
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-5px); }
+            75% { transform: translateX(5px); }
+        }
+
+        @keyframes correctPulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.1); }
+            100% { transform: scale(1); }
+        }
+
+        @keyframes slideInRight {
+            from {
+                opacity: 0;
+                transform: translateX(100px);
+            }
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+
+        @keyframes fadeOut {
+            to {
+                opacity: 0;
+                transform: translateX(100px);
+            }
+        }
+
+        @keyframes bounce {
+            0%, 20%, 50%, 80%, 100% {
+                transform: translateY(0);
+            }
+            40% {
+                transform: translateY(-10px);
+            }
+            60% {
+                transform: translateY(-5px);
+            }
+        }
+
+        @keyframes pulse {
+            0% {
+                transform: scale(1);
+            }
+            50% {
+                transform: scale(1.05);
+            }
+            100% {
+                transform: scale(1);
+            }
+        }
+
+        .bounce {
+            animation: bounce 1s;
+        }
+
+        .pulse {
+            animation: pulse 0.5s;
+        }
+
+        /* Drag and Drop States */
+        .blank.drag-over {
+            border-color: #667eea;
+            background: rgba(102, 126, 234, 0.2);
+            transform: scale(1.05);
+        }
+
+        /* Story Completion Modal */
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.8);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 3000;
+            opacity: 0;
+            visibility: hidden;
+            transition: all 0.3s ease;
+        }
+
+        .modal-overlay.show {
+            opacity: 1;
+            visibility: visible;
+        }
+
+        .modal {
+            background: white;
+            border-radius: 20px;
+            padding: 2rem;
+            max-width: 600px;
+            width: 90%;
+            text-align: center;
+            transform: scale(0.8);
+            transition: transform 0.3s ease;
+            max-height: 80vh;
+            overflow-y: auto;
+        }
+
+        .modal-overlay.show .modal {
+            transform: scale(1);
+        }
+
+        .modal-icon {
+            font-size: 4rem;
+            margin-bottom: 1rem;
+        }
+
+        .modal-title {
+            font-size: 2rem;
+            font-weight: bold;
+            color: #2d3748;
+            margin-bottom: 1rem;
+        }
+
+        .modal-message {
+            color: #4a5568;
+            margin-bottom: 2rem;
+            line-height: 1.6;
+        }
+
+        .story-preview {
+            background: #f7fafc;
+            border-radius: 10px;
+            padding: 1rem;
+            margin: 1rem 0;
+            text-align: left;
+            font-style: italic;
+            color: #2d3748;
+        }
+
+        .modal-buttons {
+            display: flex;
+            gap: 1rem;
+            justify-content: center;
+        }
+
+        /* Responsive Design */
+        @media (max-width: 1024px) {
+            .main-container {
+                grid-template-columns: 1fr;
+                grid-template-rows: auto auto;
+            }
+            
+            .control-panel {
+                order: 2;
+            }
+            
+            .game-area {
+                order: 1;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .header-content {
+                flex-direction: column;
+                gap: 1rem;
+            }
+            
+            .stats {
+                justify-content: center;
+            }
+            
+            .main-container {
+                padding: 0.5rem;
+            }
+            
+            .sentence-text {
+                font-size: 1.4rem;
+            }
+            
+            .blank {
+                min-width: 60px;
+                min-height: 35px;
+                font-size: 0.9rem;
+            }
+            
+            .words-container {
+                grid-template-columns: 1fr;
+            }
+            
+            .themes-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .action-buttons {
+                flex-direction: row;
+            }
+            
+            .btn {
+                flex: 1;
+                font-size: 0.9rem;
+                padding: 0.6rem 1rem;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .sentence-text {
+                font-size: 1.2rem;
+            }
+            
+            .blank {
+                min-width: 50px;
+                min-height: 30px;
+                font-size: 0.8rem;
+                padding: 0.3rem 0.6rem;
+            }
+            
+            .theme-title {
+                font-size: 1.2rem;
+            }
+            
+            .logo {
+                font-size: 1.2rem;
+            }
+            
+            .stat-item {
+                padding: 0.4rem 0.8rem;
+                font-size: 0.9rem;
+            }
+            
+            .toast-container {
+                right: 10px;
+                left: 10px;
+            }
+            
+            .toast {
+                max-width: none;
+            }
+            
+            .modal {
+                padding: 1.5rem;
+            }
+            
+            .modal-title {
+                font-size: 1.5rem;
+            }
+            
+            .modal-buttons {
+                flex-direction: column;
+            }
+        }
+
+        /* Progress Bar */
+        .progress-section {
+            margin-top: 1rem;
+            padding-top: 1rem;
+            border-top: 2px solid #e2e8f0;
+        }
+
+        .progress-title {
+            font-weight: bold;
+            margin-bottom: 0.5rem;
+            color: #2d3748;
+            text-align: center;
+        }
+
+        .progress-bar {
+            width: 100%;
+            height: 8px;
+            background: #e2e8f0;
+            border-radius: 4px;
+            overflow: hidden;
+            margin-bottom: 0.5rem;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #48bb78, #38a169);
+            width: 0%;
+            transition: width 0.3s ease;
+        }
+
+        .progress-text {
+            text-align: center;
+            font-size: 0.9rem;
+            color: #4a5568;
+            font-weight: 600;
+        }
+    </style>
+</head>
+<body>
+    <!-- Header -->
+    <header class="header">
+        <div class="header-content">
+            <div class="logo">WordWeaver</div>
+            <div class="stats">
+                <div class="stat-item coins">
+                    <span id="coinCount">0</span>
+                </div>
+                <div class="stat-item streak">
+                    <span id="streakCount">0</span>
+                </div>
+                <div class="stat-item theme">
+                    <span id="currentThemeName">Festivals</span>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Container -->
+    <div class="main-container">
+        <!-- Game Area -->
+        <div class="game-area">
+            <div class="game-header">
+                <div class="theme-title" id="themeTitle">🎉 Festival Stories</div>
+                <div class="sentence-counter">
+                    Sentence <span id="currentSentence">1</span> of <span id="totalSentences">10</span>
+                </div>
+            </div>
+            
+            <div class="sentence-canvas" id="sentenceCanvas">
+                <div class="sentence-text" id="sentenceText">
+                    The <span class="blank" data-word-type="adjective" data-blank-id="1">___</span> elephant danced under the <span class="blank" data-word-type="adjective" data-blank-id="2">___</span> moon.
+                </div>
+            </div>
+        </div>
+
+        <!-- Control Panel -->
+        <div class="control-panel">
+            <!-- Action Buttons -->
+            <div class="action-buttons">
+                <button class="btn btn-primary" id="checkSentence">✅ Check Sentence</button>
+                <button class="btn btn-secondary" id="clearBlanks">🗑️ Clear All</button>
+                <button class="btn btn-success" id="nextSentence" style="display: none;">Next Sentence →</button>
+            </div>
+
+            <!-- Theme Selector -->
+            <div class="theme-selector">
+                <div class="theme-title-selector">Choose Theme</div>
+                <div class="themes-grid">
+                    <button class="theme-btn active" data-theme="festivals">🎉 Festivals</button>
+                    <button class="theme-btn" data-theme="nature">🌳 Nature</button>
+                    <button class="theme-btn" data-theme="classroom">🏫 Classroom</button>
+                    <button class="theme-btn" data-theme="daily">🚲 Daily Life</button>
+                </div>
+            </div>
+
+            <!-- Word Bank -->
+            <div class="word-bank">
+                <div class="bank-title">Word Bank</div>
+                <div class="words-container" id="wordsContainer">
+                    <!-- Words will be generated by JavaScript -->
+                </div>
+            </div>
+
+            <!-- Progress Section -->
+            <div class="progress-section">
+                <div class="progress-title">Theme Progress</div>
+                <div class="progress-bar">
+                    <div class="progress-fill" id="progressFill"></div>
+                </div>
+                <div class="progress-text" id="progressText">0% Complete</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast Container -->
+    <div class="toast-container" id="toastContainer"></div>
+
+    <!-- Story Complete Modal -->
+    <div class="modal-overlay" id="storyCompleteModal">
+        <div class="modal">
+            <div class="modal-icon">📚</div>
+            <div class="modal-title">Story Complete!</div>
+            <div class="modal-message" id="modalMessage">
+                Congratulations! You've completed the Festival Stories theme.
+            </div>
+            <div class="story-preview" id="storyPreview">
+                <!-- Completed story will be shown here -->
+            </div>
+            <div class="modal-buttons">
+                <button class="btn btn-primary" id="continueBtn">Continue</button>
+                <button class="btn btn-secondary" id="retryBtn">Retry Theme</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        class WordWeaverGame {
+            constructor() {
+                this.currentTheme = 'festivals';
+                this.currentSentenceIndex = 0;
+                this.coins = 0;
+                this.streak = 0;
+                this.completedSentences = [];
+                this.themes = this.initializeThemes();
+                this.motivationalMessages = this.initializeMotivationalMessages();
+                
+                this.initializeGame();
+                this.setupEventListeners();
+                this.loadTheme(this.currentTheme);
+            }
+
+            initializeThemes() {
+                return {
+                    festivals: {
+                        name: 'Festivals',
+                        icon: '🎉',
+                        sentences: [
+                            {
+                                text: 'The <span class="blank" data-word-type="adjective" data-blank-id="1">___</span> elephant danced under the <span class="blank" data-word-type="adjective" data-blank-id="2">___</span> moon.',
+                                words: ['colorful', 'bright', 'magical', 'sparkling', 'golden', 'silver'],
+                                correct: ['colorful', 'bright']
+                            },
+                            {
+                                text: 'During <span class="blank" data-word-type="noun" data-blank-id="1">___</span>, families gather to <span class="blank" data-word-type="verb" data-blank-id="2">___</span> together.',
+                                words: ['Diwali', 'Holi', 'Pongal', 'celebrate', 'dance', 'sing'],
+                                correct: ['Diwali', 'celebrate']
+                            },
+                            {
+                                text: 'The <span class="blank" data-word-type="adjective" data-blank-id="1">___</span> fireworks lit up the <span class="blank" data-word-type="adjective" data-blank-id="2">___</span> sky.',
+                                words: ['brilliant', 'colorful', 'amazing', 'dark', 'starry', 'clear'],
+                                correct: ['brilliant', 'dark']
+                            },
+                            {
+                                text: 'Children <span class="blank" data-word-type="verb" data-blank-id="1">___</span> with <span class="blank" data-word-type="adjective" data-blank-id="2">___</span> colors.',
+                                words: ['play', 'dance', 'run', 'bright', 'vibrant', 'beautiful'],
+                                correct: ['play', 'bright']
+                            },
+                            {
+                                text: 'The <span class="blank" data-word-type="noun" data-blank-id="1">___</span> festival brings <span class="blank" data-word-type="adjective" data-blank-id="2">___</span> joy to everyone.',
+                                words: ['spring', 'harvest', 'music', 'endless', 'pure', 'incredible'],
+                                correct: ['spring', 'endless']
+                            }
+                        ]
+                    },
+                    nature: {
+                        name: 'Nature',
+                        icon: '🌳',
+                        sentences: [
+                            {
+                                text: 'The <span class="blank" data-word-type="adjective" data-blank-id="1">___</span> river flows through the <span class="blank" data-word-type="adjective" data-blank-id="2">___</span> forest.',
+                                words: ['crystal', 'sparkling', 'clear', 'ancient', 'dense', 'green'],
+                                correct: ['crystal', 'ancient']
+                            },
+                            {
+                                text: 'Birds <span class="blank" data-word-type="verb" data-blank-id="1">___</span> in the <span class="blank" data-word-type="adjective" data-blank-id="2">___</span> morning.',
+                                words: ['sing', 'chirp', 'fly', 'peaceful', 'quiet', 'fresh'],
+                                correct: ['sing', 'peaceful']
+                            },
+                            {
+                                text: 'The <span class="blank" data-word-type="adjective" data-blank-id="1">___</span> flowers bloom in <span class="blank" data-word-type="adjective" data-blank-id="2">___</span> gardens.',
+                                words: ['beautiful', 'colorful', 'fragrant', 'magical', 'enchanted', 'secret'],
+                                correct: ['beautiful', 'magical']
+                            },
+                            {
+                                text: 'Rain <span class="blank" data-word-type="verb" data-blank-id="1">___</span> on the <span class="blank" data-word-type="adjective" data-blank-id="2">___</span> leaves.',
+                                words: ['falls', 'drips', 'patters', 'green', 'wet', 'shiny'],
+                                correct: ['falls', 'green']
+                            },
+                            {
+                                text: 'The <span class="blank" data-word-type="noun" data-blank-id="1">___</span> shines <span class="blank" data-word-type="adverb" data-blank-id="2">___</span> in the sky.',
+                                words: ['sun', 'moon', 'star', 'brightly', 'gently', 'softly'],
+                                correct: ['sun', 'brightly']
+                            }
+                        ]
+                    },
+                    classroom: {
+                        name: 'Classroom',
+                        icon: '🏫',
+                        sentences: [
+                            {
+                                text: 'The <span class="blank" data-word-type="adjective" data-blank-id="1">___</span> teacher explains <span class="blank" data-word-type="adjective" data-blank-id="2">___</span> concepts.',
+                                words: ['patient', 'kind', 'wise', 'difficult', 'complex', 'interesting'],
+                                correct: ['patient', 'difficult']
+                            },
+                            {
+                                text: 'Students <span class="blank" data-word-type="verb" data-blank-id="1">___</span> their <span class="blank" data-word-type="adjective" data-blank-id="2">___</span> homework.',
+                                words: ['complete', 'finish', 'do', 'challenging', 'easy', 'fun'],
+                                correct: ['complete', 'challenging']
+                            },
+                            {
+                                text: 'The <span class="blank" data-word-type="noun" data-blank-id="1">___</span> is filled with <span class="blank" data-word-type="adjective" data-blank-id="2">___</span> books.',
+                                words: ['library', 'classroom', 'desk', 'interesting', 'colorful', 'old'],
+                                correct: ['library', 'interesting']
+                            },
+                            {
+                                text: 'Friends <span class="blank" data-word-type="verb" data-blank-id="1">___</span> during <span class="blank" data-word-type="adjective" data-blank-id="2">___</span> breaks.',
+                                words: ['play', 'chat', 'laugh', 'short', 'long', 'fun'],
+                                correct: ['play', 'short']
+                            },
+                            {
+                                text: 'The <span class="blank" data-word-type="adjective" data-blank-id="1">___</span> exam tests our <span class="blank" data-word-type="adjective" data-blank-id="2">___</span> knowledge.',
+                                words: ['important', 'difficult', 'final', 'deep', 'vast', 'useful'],
+                                correct: ['important', 'deep']
+                            }
+                        ]
+                    },
+                    daily: {
+                        name: 'Daily Life',
+                        icon: '🚲',
+                        sentences: [
+                            {
+                                text: 'I <span class="blank" data-word-type="verb" data-blank-id="1">___</span> my <span class="blank" data-word-type="adjective" data-blank-id="2">___</span> breakfast.',
+                                words: ['eat', 'enjoy', 'have', 'delicious', 'healthy', 'warm'],
+                                correct: ['eat', 'delicious']
+                            },
+                            {
+                                text: 'The <span class="blank" data-word-type="adjective" data-blank-id="1">___</span> bus takes us to <span class="blank" data-word-type="adjective" data-blank-id="2">___</span> places.',
+                                words: ['yellow', 'big', 'fast', 'exciting', 'new', 'familiar'],
+                                correct: ['yellow', 'exciting']
+                            },
+                            {
+                                text: 'We <span class="blank" data-word-type="verb" data-blank-id="1">___</span> in the <span class="blank" data-word-type="adjective" data-blank-id="2">___</span> park.',
+                                words: ['walk', 'play', 'run', 'beautiful', 'green', 'peaceful'],
+                                correct: ['walk', 'beautiful']
+                            },
+                            {
+                                text: 'The <span class="blank" data-word-type="noun" data-blank-id="1">___</span> helps us <span class="blank" data-word-type="verb" data-blank-id="2">___</span> our day.',
+                                words: ['alarm', 'clock', 'phone', 'plan', 'organize', 'manage'],
+                                correct: ['alarm', 'plan']
+                            },
+                            {
+                                text: 'Family <span class="blank" data-word-type="verb" data-blank-id="1">___</span> creates <span class="blank" data-word-type="adjective" data-blank-id="2">___</span> memories.',
+                                words: ['time', 'dinner', 'gathers', 'wonderful', 'precious', 'happy'],
+                                correct: ['dinner', 'wonderful']
+                            }
+                        ]
+                    }
+                };
+            }
+
+            initializeMotivationalMessages() {
+                return {
+                    success: [
+                        "Brilliant phrase! ✨", "You're a word wizard! 🧙‍♂️", "That's poetic! 📝",
+                        "Amazing creativity! 🎨", "Perfect word choice! 🎯", "You're on fire! 🔥",
+                        "Word master! 👑", "Incredible! 🌟", "Fantastic! 🎉", "Outstanding! 🏆"
+                    ],
+                    bonus: [
+                        "Bonus coins for creativity! 💰", "Efficiency bonus! ⚡", "Perfect grammar! 📚",
+                        "Creative streak! 🎭", "Word wizard bonus! 🧙‍♀️", "Storytelling genius! 📖"
+                    ],
+                    error: [
+                        "Try a different word! 🤔", "Let's try again! 💪", "Keep going! 🚀",
+                        "Almost there! 🎯", "You've got this! 💪", "Think creatively! 💡"
+                    ]
+                };
+            }
+
+            initializeGame() {
+                this.updateUI();
+            }
+
+            setupEventListeners() {
+                // Theme selection
+                document.querySelectorAll('.theme-btn').forEach(btn => {
+                    btn.addEventListener('click', (e) => {
+                        const theme = e.target.dataset.theme;
+                        this.selectTheme(theme);
+                    });
+                });
+
+                // Action buttons
+                document.getElementById('checkSentence').addEventListener('click', () => this.checkSentence());
+                document.getElementById('clearBlanks').addEventListener('click', () => this.clearBlanks());
+                document.getElementById('nextSentence').addEventListener('click', () => this.nextSentence());
+                document.getElementById('continueBtn').addEventListener('click', () => this.nextTheme());
+                document.getElementById('retryBtn').addEventListener('click', () => this.retryTheme());
+
+                // Drag and drop for words
+                this.setupDragAndDrop();
+            }
+
+            setupDragAndDrop() {
+                // Word items drag
+                document.addEventListener('dragstart', (e) => {
+                    if (e.target.classList.contains('word-item')) {
+                        e.dataTransfer.setData('text/plain', e.target.textContent);
+                        e.target.classList.add('dragging');
+                    }
+                });
+
+                document.addEventListener('dragend', (e) => {
+                    if (e.target.classList.contains('word-item')) {
+                        e.target.classList.remove('dragging');
+                    }
+                });
+
+                // Blank drop zones
+                document.addEventListener('dragover', (e) => {
+                    if (e.target.classList.contains('blank')) {
+                        e.preventDefault();
+                        e.target.classList.add('drag-over');
+                    }
+                });
+
+                document.addEventListener('dragleave', (e) => {
+                    if (e.target.classList.contains('blank')) {
+                        e.target.classList.remove('drag-over');
+                    }
+                });
+
+                document.addEventListener('drop', (e) => {
+                    if (e.target.classList.contains('blank')) {
+                        e.preventDefault();
+                        e.target.classList.remove('drag-over');
+                        
+                        const word = e.dataTransfer.getData('text/plain');
+                        this.fillBlank(e.target, word);
+                    }
+                });
+            }
+
+            selectTheme(theme) {
+                // Update active theme button
+                document.querySelectorAll('.theme-btn').forEach(btn => {
+                    btn.classList.remove('active');
+                });
+                document.querySelector(`[data-theme="${theme}"]`).classList.add('active');
+
+                this.currentTheme = theme;
+                this.currentSentenceIndex = 0;
+                this.loadTheme(theme);
+            }
+
+            loadTheme(theme) {
+                const themeData = this.themes[theme];
+                
+                // Update UI
+                document.getElementById('themeTitle').innerHTML = `${themeData.icon} ${themeData.name} Stories`;
+                document.getElementById('currentThemeName').textContent = themeData.name;
+                
+                this.loadSentence();
+                this.updateProgress();
+                this.updateUI();
+            }
+
+            loadSentence() {
+                const themeData = this.themes[this.currentTheme];
+                const sentence = themeData.sentences[this.currentSentenceIndex];
+                
+                // Update sentence text
+                document.getElementById('sentenceText').innerHTML = sentence.text;
+                
+                // Update counters
+                document.getElementById('currentSentence').textContent = this.currentSentenceIndex + 1;
+                document.getElementById('totalSentences').textContent = themeData.sentences.length;
+                
+                // Generate word bank
+                this.generateWordBank(sentence.words);
+                
+                // Hide next button
+                document.getElementById('nextSentence').style.display = 'none';
+            }
+
+            generateWordBank(words) {
+                const container = document.getElementById('wordsContainer');
+                container.innerHTML = '';
+                
+                words.forEach(word => {
+                    const wordElement = document.createElement('div');
+                    wordElement.className = 'word-item';
+                    wordElement.textContent = word;
+                    wordElement.draggable = true;
+                    container.appendChild(wordElement);
+                });
+            }
+
+            fillBlank(blankElement, word) {
+                // Check if blank is already filled
+                if (blankElement.textContent !== '___') {
+                    this.showToast('This blank is already filled!', 'warning');
+                    return;
+                }
+
+                // Fill the blank
+                blankElement.textContent = word;
+                blankElement.classList.add('filled');
+                blankElement.dataset.filledWord = word;
+
+                // Mark word as used
+                const wordElement = Array.from(document.querySelectorAll('.word-item'))
+                    .find(el => el.textContent === word);
+                if (wordElement) {
+                    wordElement.classList.add('used');
+                }
+
+                this.showToast(`"${word}" added!`, 'success');
+            }
+
+            checkSentence() {
+                const blanks = document.querySelectorAll('.blank');
+                const filledBlanks = document.querySelectorAll('.blank.filled');
+                
+                if (filledBlanks.length === 0) {
+                    this.showToast('Please fill in at least one blank!', 'warning');
+                    return;
+                }
+
+                if (filledBlanks.length < blanks.length) {
+                    this.showToast('Please fill all blanks before checking!', 'warning');
+                    return;
+                }
+
+                // Check correctness
+                const themeData = this.themes[this.currentTheme];
+                const sentence = themeData.sentences[this.currentSentenceIndex];
+                const userWords = Array.from(filledBlanks).map(blank => blank.dataset.filledWord);
+                
+                let correctCount = 0;
+                let isCorrect = true;
+
+                filledBlanks.forEach((blank, index) => {
+                    const userWord = blank.dataset.filledWord;
+                    const correctWord = sentence.correct[index];
+                    
+                    if (userWord === correctWord) {
+                        blank.classList.add('correct');
+                        correctCount++;
+                    } else {
+                        blank.classList.add('shake');
+                        isCorrect = false;
+                        setTimeout(() => blank.classList.remove('shake'), 500);
+                    }
+                });
+
+                if (isCorrect) {
+                    this.completeSentence();
+                } else {
+                    this.showToast(`Good try! ${correctCount}/${blanks.length} words correct.`, 'warning');
+                }
+            }
+
+            completeSentence() {
+                const coinsEarned = 10 + (this.streak * 2); // Base coins + streak bonus
+                this.coins += coinsEarned;
+                this.streak++;
+                
+                // Add to completed sentences
+                const completedText = document.getElementById('sentenceText').textContent;
+                this.completedSentences.push(completedText);
+                
+                // Show success message
+                const messages = this.motivationalMessages.success;
+                const randomMessage = messages[Math.floor(Math.random() * messages.length)];
+                this.showToast(`${randomMessage} +${coinsEarned} coins`, 'success');
+                
+                // Show next button
+                document.getElementById('nextSentence').style.display = 'block';
+                
+                this.updateUI();
+                this.updateProgress();
+            }
+
+            clearBlanks() {
+                const blanks = document.querySelectorAll('.blank');
+                blanks.forEach(blank => {
+                    blank.textContent = '___';
+                    blank.classList.remove('filled', 'correct', 'shake');
+                    delete blank.dataset.filledWord;
+                });
+
+                // Reset word bank
+                document.querySelectorAll('.word-item').forEach(word => {
+                    word.classList.remove('used');
+                });
+
+                this.showToast('Blanks cleared!', 'success');
+            }
+
+            nextSentence() {
+                const themeData = this.themes[this.currentTheme];
+                
+                if (this.currentSentenceIndex < themeData.sentences.length - 1) {
+                    this.currentSentenceIndex++;
+                    this.loadSentence();
+                } else {
+                    this.completeTheme();
+                }
+            }
+
+            completeTheme() {
+                const themeData = this.themes[this.currentTheme];
+                const bonusCoins = 50 + (this.streak * 10);
+                this.coins += bonusCoins;
+                
+                this.showToast(`🎉 Theme Complete! +${bonusCoins} bonus coins`, 'bonus');
+                
+                // Show completion modal
+                setTimeout(() => {
+                    this.showThemeCompleteModal(bonusCoins);
+                }, 1000);
+                
+                this.updateUI();
+            }
+
+            showThemeCompleteModal(bonusCoins) {
+                const modal = document.getElementById('storyCompleteModal');
+                const message = document.getElementById('modalMessage');
+                const preview = document.getElementById('storyPreview');
+                
+                message.innerHTML = `
+                    Congratulations! You've completed the ${this.themes[this.currentTheme].name} theme.<br><br>
+                    <strong>Bonus coins earned: ${bonusCoins}</strong><br>
+                    <strong>Streak: ${this.streak} sentences</strong>
+                `;
+                
+                // Show story preview
+                preview.innerHTML = '<strong>Your completed story:</strong><br><br>' + 
+                    this.completedSentences.map((sentence, index) => 
+                        `${index + 1}. ${sentence}`
+                    ).join('<br><br>');
+                
+                modal.classList.add('show');
+            }
+
+            nextTheme() {
+                const themes = Object.keys(this.themes);
+                const currentIndex = themes.indexOf(this.currentTheme);
+                
+                if (currentIndex < themes.length - 1) {
+                    this.selectTheme(themes[currentIndex + 1]);
+                } else {
+                    this.showToast('🎊 Congratulations! You completed all themes!', 'success');
+                }
+                
+                document.getElementById('storyCompleteModal').classList.remove('show');
+            }
+
+            retryTheme() {
+                document.getElementById('storyCompleteModal').classList.remove('show');
+                this.currentSentenceIndex = 0;
+                this.completedSentences = [];
+                this.loadTheme(this.currentTheme);
+            }
+
+            updateProgress() {
+                const themeData = this.themes[this.currentTheme];
+                const progress = ((this.currentSentenceIndex + 1) / themeData.sentences.length) * 100;
+                
+                document.getElementById('progressFill').style.width = `${progress}%`;
+                document.getElementById('progressText').textContent = `${Math.round(progress)}% Complete`;
+            }
+
+            showToast(message, type = 'success') {
+                const toastContainer = document.getElementById('toastContainer');
+                const toast = document.createElement('div');
+                toast.className = `toast ${type}`;
+                toast.textContent = message;
+                
+                toastContainer.appendChild(toast);
+                
+                // Remove toast after animation
+                setTimeout(() => {
+                    toast.remove();
+                }, 3000);
+            }
+
+            updateUI() {
+                document.getElementById('coinCount').textContent = this.coins;
+                document.getElementById('streakCount').textContent = this.streak;
+            }
+        }
+
+        // Initialize game when page loads
+        let game;
+        document.addEventListener('DOMContentLoaded', () => {
+            game = new WordWeaverGame();
+        });
+    </script>
+</body>
+</html>

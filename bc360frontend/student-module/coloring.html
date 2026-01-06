@@ -1,0 +1,1384 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ColorJoy: Drag, Drop & Discover!</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Comic Sans MS', cursive, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        .game-container {
+            display: flex;
+            flex-direction: column;
+            min-height: 100vh;
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 10px;
+        }
+
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: rgba(255, 255, 255, 0.95);
+            padding: 15px 20px;
+            border-radius: 15px;
+            margin-bottom: 15px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+        }
+
+        .logo {
+            font-size: 24px;
+            font-weight: bold;
+            color: #4a5568;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.1);
+        }
+
+        .coin-counter {
+            display: flex;
+            align-items: center;
+            background: linear-gradient(45deg, #ffd700, #ffed4e);
+            padding: 8px 15px;
+            border-radius: 25px;
+            box-shadow: 0 2px 8px rgba(255, 215, 0, 0.3);
+        }
+
+        .coin-icon {
+            font-size: 20px;
+            margin-right: 5px;
+        }
+
+        .coin-count {
+            font-weight: bold;
+            color: #8b4513;
+            font-size: 18px;
+        }
+
+        .instructions {
+            background: rgba(255, 255, 255, 0.95);
+            padding: 15px 20px;
+            border-radius: 15px;
+            margin-bottom: 15px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+        }
+
+        .instruction-title {
+            font-size: 18px;
+            font-weight: bold;
+            color: #4a5568;
+            margin-bottom: 10px;
+            text-align: center;
+        }
+
+        .instruction-content {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .instruction-method {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 8px 12px;
+            background: linear-gradient(45deg, #f7fafc, #edf2f7);
+            border-radius: 10px;
+            border-left: 4px solid #667eea;
+        }
+
+        .method-icon {
+            font-size: 20px;
+            min-width: 30px;
+            text-align: center;
+        }
+
+        .method-text {
+            color: #4a5568;
+            font-size: 14px;
+        }
+
+        .instruction-tip {
+            padding: 10px 15px;
+            background: linear-gradient(45deg, #fef5e7, #fed7aa);
+            border-radius: 10px;
+            border-left: 4px solid #f59e0b;
+            color: #92400e;
+            font-size: 14px;
+            text-align: center;
+            font-weight: 500;
+        }
+
+        .main-content {
+            flex: 1;
+            display: flex;
+            gap: 15px;
+            min-height: 0;
+        }
+
+        .canvas-area {
+            flex: 1;
+            background: white;
+            border-radius: 15px;
+            padding: 20px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            min-height: 500px;
+        }
+
+        .image-container {
+            position: relative;
+            max-width: 100%;
+            max-height: 400px;
+            margin-bottom: 20px;
+        }
+
+        .coloring-image {
+            width: 100%;
+            height: auto;
+            max-width: 400px;
+            cursor: pointer;
+        }
+
+        .color-zone {
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .color-zone:hover {
+            filter: brightness(1.1);
+            stroke-width: 3;
+        }
+
+        .color-zone.filled {
+            opacity: 0.9;
+        }
+
+        .color-zone.shake {
+            animation: shake 0.5s ease-in-out;
+        }
+
+        .color-zone.highlight {
+            stroke: #ff6b6b;
+            stroke-width: 4;
+            filter: drop-shadow(0 0 8px rgba(255, 107, 107, 0.6));
+        }
+
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-5px); }
+            75% { transform: translateX(5px); }
+        }
+
+        .progress-bar {
+            width: 100%;
+            height: 8px;
+            background: #e2e8f0;
+            border-radius: 4px;
+            overflow: hidden;
+            margin: 0;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #4ade80, #22c55e);
+            border-radius: 10px;
+            transition: width 0.5s ease;
+            width: 0%;
+        }
+
+        .progress-section {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+            margin-bottom: 20px;
+            padding: 15px;
+            background: #f8fafc;
+            border-radius: 12px;
+            border: 1px solid #e2e8f0;
+        }
+
+        .progress-left {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .progress-text {
+            text-align: center;
+            color: #2d3748;
+            font-weight: 600;
+            font-size: 16px;
+            margin: 0;
+        }
+
+        .color-palette {
+            width: 100%;
+            background: white;
+            border-radius: 8px;
+            padding: 12px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+            border: 1px solid #e2e8f0;
+            max-height: none;
+            overflow: visible;
+        }
+
+        .palette-title {
+            font-size: 14px;
+            font-weight: 600;
+            color: #2d3748;
+            margin-bottom: 8px;
+            text-align: center;
+        }
+
+        .color-grid {
+            display: grid;
+            grid-template-columns: repeat(12, 1fr);
+            gap: 4px;
+        }
+
+        .color-item {
+            width: 100%;
+            height: 20px;
+            border-radius: 4px;
+            cursor: pointer;
+            border: 2px solid transparent;
+            transition: all 0.2s ease;
+            position: relative;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+            user-select: none;
+        }
+
+        .color-item:hover {
+            transform: scale(1.05);
+            border-color: #3182ce;
+            box-shadow: 0 2px 6px rgba(0, 0, 0, 0.15);
+        }
+
+        .color-item:active {
+            transform: scale(0.98);
+        }
+
+        .color-item.selected {
+            border-color: #3182ce;
+            border-width: 2px;
+            transform: scale(1.05);
+            box-shadow: 0 3px 8px rgba(49, 130, 206, 0.3);
+        }
+
+        .color-item.dragging {
+            opacity: 0.7;
+            transform: scale(1.2);
+            z-index: 1000;
+        }
+
+        .toast-container {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            z-index: 1000;
+        }
+
+        .toast {
+            background: linear-gradient(45deg, #4ade80, #22c55e);
+            color: white;
+            padding: 12px 20px;
+            border-radius: 25px;
+            margin-bottom: 10px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+            transform: translateX(100%);
+            transition: transform 0.3s ease;
+            font-weight: bold;
+        }
+
+        .toast.show {
+            transform: translateX(0);
+        }
+
+        .coin-animation {
+            position: absolute;
+            font-size: 24px;
+            color: #ffd700;
+            pointer-events: none;
+            animation: coinFly 1s ease-out forwards;
+        }
+
+        @keyframes coinFly {
+            0% {
+                transform: scale(1) translateY(0);
+                opacity: 1;
+            }
+            50% {
+                transform: scale(1.5) translateY(-50px);
+                opacity: 0.8;
+            }
+            100% {
+                transform: scale(0.5) translateY(-100px);
+                opacity: 0;
+            }
+        }
+
+        .completion-screen {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.8);
+            display: none;
+            justify-content: center;
+            align-items: center;
+            z-index: 2000;
+        }
+
+        .completion-content {
+            background: white;
+            padding: 40px;
+            border-radius: 20px;
+            text-align: center;
+            max-width: 400px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+        }
+
+        .completion-title {
+            font-size: 28px;
+            color: #4a5568;
+            margin-bottom: 20px;
+        }
+
+        .completion-message {
+            font-size: 16px;
+            color: #718096;
+            margin-bottom: 30px;
+        }
+
+        .completion-buttons {
+            display: flex;
+            gap: 15px;
+            justify-content: center;
+        }
+
+        .btn {
+            padding: 12px 24px;
+            border: none;
+            border-radius: 25px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-size: 14px;
+        }
+
+        .btn-primary {
+            background: linear-gradient(45deg, #667eea, #764ba2);
+            color: white;
+        }
+
+        .btn-secondary {
+            background: #e2e8f0;
+            color: #4a5568;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+        }
+
+        .selected-color-indicator {
+            position: fixed;
+            top: 80px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: white;
+            padding: 8px 16px;
+            border-radius: 25px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+            display: none;
+            align-items: center;
+            gap: 8px;
+            z-index: 1000;
+            border: 2px solid #4ade80;
+            font-weight: 600;
+        }
+
+        .selected-color-preview {
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            border: 2px solid #333;
+        }
+
+        .selected-color-name {
+            font-weight: bold;
+            color: #4a5568;
+        }
+
+        @media (max-width: 1024px) {
+            .main-content {
+                flex-direction: column;
+                gap: 12px;
+            }
+            
+            .canvas-area {
+                flex: 1;
+                min-height: 350px;
+                padding: 16px;
+            }
+            
+            .progress-section {
+                gap: 12px;
+                padding: 12px;
+            }
+            
+            .color-palette {
+                width: 100%;
+                padding: 8px;
+                max-height: 80px;
+            }
+            
+            .color-grid {
+                grid-template-columns: repeat(15, 1fr);
+                gap: 3px;
+            }
+            
+            .color-item {
+                height: 14px;
+            }
+            
+            .selected-color-indicator {
+                position: fixed;
+                top: 80px;
+                left: 50%;
+                transform: translateX(-50%);
+            }
+        }
+
+        @media (max-width: 768px) {
+            .game-container {
+                padding: 8px;
+            }
+            
+            .header {
+                padding: 12px 16px;
+                flex-direction: row;
+                justify-content: space-between;
+                gap: 12px;
+            }
+            
+            .logo {
+                font-size: 18px;
+            }
+            
+            .coin-counter {
+                padding: 6px 12px;
+            }
+            
+            .coin-count {
+                font-size: 16px;
+            }
+            
+            .instructions {
+                padding: 12px 16px;
+                margin-bottom: 12px;
+            }
+            
+            .instruction-title {
+                font-size: 16px;
+                margin-bottom: 8px;
+            }
+            
+            .instruction-content {
+                gap: 6px;
+            }
+            
+            .instruction-method {
+                padding: 8px 12px;
+                gap: 8px;
+            }
+            
+            .method-icon {
+                font-size: 16px;
+                min-width: 24px;
+            }
+            
+            .method-text {
+                font-size: 13px;
+            }
+            
+            .instruction-tip {
+                padding: 8px 12px;
+                font-size: 13px;
+            }
+            
+            .main-content {
+                flex-direction: column;
+                gap: 8px;
+            }
+            
+            .canvas-area {
+                flex: 1;
+                min-height: 300px;
+                padding: 12px;
+            }
+            
+            .image-container {
+                max-height: 220px;
+                margin-bottom: 16px;
+            }
+            
+            .progress-section {
+                gap: 10px;
+                padding: 10px;
+            }
+            
+            .progress-text {
+                font-size: 14px;
+            }
+            
+            .progress-bar {
+                height: 6px;
+            }
+            
+            .color-palette {
+                width: 100%;
+                padding: 6px;
+                max-height: 70px;
+            }
+            
+            .palette-title {
+                font-size: 12px;
+                margin-bottom: 4px;
+            }
+            
+            .color-grid {
+                grid-template-columns: repeat(12, 1fr);
+                gap: 2px;
+            }
+            
+            .color-item {
+                height: 12px;
+            }
+            
+            .toast-container {
+                top: 8px;
+                right: 8px;
+                left: 8px;
+            }
+            
+            .toast {
+                text-align: center;
+                font-size: 13px;
+                padding: 8px 12px;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .game-container {
+                padding: 6px;
+            }
+            
+            .header {
+                padding: 10px 12px;
+            }
+            
+            .logo {
+                font-size: 16px;
+            }
+            
+            .coin-counter {
+                padding: 5px 10px;
+            }
+            
+            .coin-count {
+                font-size: 14px;
+            }
+            
+            .instructions {
+                padding: 10px 12px;
+                margin-bottom: 10px;
+            }
+            
+            .instruction-title {
+                font-size: 14px;
+                margin-bottom: 6px;
+            }
+            
+            .instruction-content {
+                gap: 4px;
+            }
+            
+            .instruction-method {
+                padding: 6px 8px;
+                gap: 6px;
+            }
+            
+            .method-icon {
+                font-size: 14px;
+                min-width: 20px;
+            }
+            
+            .method-text {
+                font-size: 11px;
+            }
+            
+            .instruction-tip {
+                padding: 6px 10px;
+                font-size: 11px;
+            }
+            
+            .main-content {
+                flex-direction: column;
+                gap: 6px;
+            }
+            
+            .canvas-area {
+                flex: 1;
+                min-height: 250px;
+                padding: 10px;
+            }
+            
+            .image-container {
+                max-height: 180px;
+                margin-bottom: 12px;
+            }
+            
+            .progress-section {
+                gap: 8px;
+                padding: 8px;
+            }
+            
+            .progress-text {
+                font-size: 13px;
+            }
+            
+            .progress-bar {
+                height: 5px;
+            }
+            
+            .color-palette {
+                width: 100%;
+                padding: 4px;
+                max-height: 60px;
+            }
+            
+            .palette-title {
+                font-size: 11px;
+                margin-bottom: 3px;
+            }
+            
+            .color-grid {
+                grid-template-columns: repeat(10, 1fr);
+                gap: 1px;
+            }
+            
+            .color-item {
+                height: 10px;
+            }
+            
+            .toast-container {
+                top: 6px;
+                right: 6px;
+                left: 6px;
+            }
+            
+            .toast {
+                font-size: 12px;
+                padding: 6px 10px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="game-container">
+        <div class="header">
+            <div class="logo">🎨 ColorJoy</div>
+            <div class="coin-counter">
+                <span class="coin-icon">🪙</span>
+                <span class="coin-count" id="coinCount">0</span>
+            </div>
+        </div>
+
+        <div class="instructions">
+            <div class="instruction-title">🎯 How to Play</div>
+            <div class="instruction-content">
+                <div class="instruction-method">
+                    <span class="method-icon">🖱️</span>
+                    <span class="method-text"><strong>Click Method:</strong> Click a color → Click a shape to color it</span>
+                </div>
+                <div class="instruction-method">
+                    <span class="method-icon">🖱️</span>
+                    <span class="method-text"><strong>Drag & Drop:</strong> Drag a color from palette → Drop on any shape</span>
+                </div>
+                <div class="instruction-tip">
+                    💡 <strong>Tip:</strong> Use any color you like! There are no wrong colors - be creative!
+                </div>
+            </div>
+        </div>
+
+        <div class="main-content">
+            <div class="canvas-area">
+                <div class="progress-section">
+                    <div class="progress-left">
+                        <div class="progress-text" id="progressText">Ready to color!</div>
+                        <div class="progress-bar">
+                            <div class="progress-fill" id="progressFill"></div>
+                        </div>
+                    </div>
+                    <div class="color-palette">
+                        <div class="palette-title">Colors</div>
+                        <div class="color-grid" id="colorGrid">
+                            <!-- Color items will be generated by JavaScript -->
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="image-container" id="imageContainer">
+                    <!-- SVG images will be inserted here -->
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="toast-container" id="toastContainer"></div>
+    
+    <div class="completion-screen" id="completionScreen">
+        <div class="completion-content">
+            <div class="completion-title">🎉 Amazing Work!</div>
+            <div class="completion-message">You've completed this beautiful artwork!</div>
+            <div class="completion-buttons">
+                <button class="btn btn-primary" onclick="nextImage()">Next Image</button>
+                <button class="btn btn-secondary" onclick="closeCompletion()">Close</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Game state
+        let currentImage = null;
+        let currentZones = [];
+        let filledZones = new Set();
+        let coins = parseInt(localStorage.getItem('colorJoyCoins') || '0');
+        let streak = 0;
+        let currentDraggedColor = null;
+        let selectedColor = null;
+        let selectedColorElement = null;
+
+        // Motivational messages
+        const messages = [
+            "Great job!", "You're a color master!", "Beautiful choice!", "Perfect!",
+            "Amazing!", "Fantastic!", "Wonderful!", "Excellent!", "Superb!",
+            "You're on fire!", "Incredible!", "Outstanding!", "Brilliant!",
+            "Perfect match!", "You're amazing!", "Keep it up!", "Awesome!",
+            "Spectacular!", "Magnificent!", "Phenomenal!", "Stunning!",
+            "You're a star!", "Color genius!", "Perfect timing!", "Wonderful!",
+            "You're incredible!", "Amazing work!", "Fantastic job!", "Super!",
+            "You're brilliant!", "Outstanding!", "Perfect!", "Excellent!",
+            "You're wonderful!", "Great choice!", "Beautiful!", "Amazing!",
+            "You're fantastic!", "Perfect!", "Wonderful!", "Excellent!",
+            "You're amazing!", "Great job!", "Beautiful!", "Perfect!",
+            "You're incredible!", "Fantastic!", "Wonderful!", "Excellent!",
+            "You're brilliant!", "Amazing!", "Perfect!", "Superb!"
+        ];
+
+        // Color palette with 100+ colors
+        const colorPalette = [
+            { name: "Red", value: "#ff0000" },
+            { name: "Blue", value: "#0000ff" },
+            { name: "Green", value: "#00ff00" },
+            { name: "Yellow", value: "#ffff00" },
+            { name: "Orange", value: "#ffa500" },
+            { name: "Purple", value: "#800080" },
+            { name: "Pink", value: "#ffc0cb" },
+            { name: "Brown", value: "#a52a2a" },
+            { name: "Black", value: "#000000" },
+            { name: "White", value: "#ffffff" },
+            { name: "Gray", value: "#808080" },
+            { name: "Cyan", value: "#00ffff" },
+            { name: "Magenta", value: "#ff00ff" },
+            { name: "Lime", value: "#00ff00" },
+            { name: "Navy", value: "#000080" },
+            { name: "Maroon", value: "#800000" },
+            { name: "Olive", value: "#808000" },
+            { name: "Teal", value: "#008080" },
+            { name: "Silver", value: "#c0c0c0" },
+            { name: "Gold", value: "#ffd700" },
+            { name: "Coral", value: "#ff7f50" },
+            { name: "Salmon", value: "#fa8072" },
+            { name: "Turquoise", value: "#40e0d0" },
+            { name: "Violet", value: "#ee82ee" },
+            { name: "Indigo", value: "#4b0082" },
+            { name: "Crimson", value: "#dc143c" },
+            { name: "Dark Red", value: "#8b0000" },
+            { name: "Dark Blue", value: "#00008b" },
+            { name: "Dark Green", value: "#006400" },
+            { name: "Dark Yellow", value: "#b8860b" },
+            { name: "Light Blue", value: "#add8e6" },
+            { name: "Light Green", value: "#90ee90" },
+            { name: "Light Pink", value: "#ffb6c1" },
+            { name: "Light Yellow", value: "#ffffe0" },
+            { name: "Dark Gray", value: "#a9a9a9" },
+            { name: "Light Gray", value: "#d3d3d3" },
+            { name: "Hot Pink", value: "#ff69b4" },
+            { name: "Deep Pink", value: "#ff1493" },
+            { name: "Medium Blue", value: "#0000cd" },
+            { name: "Forest Green", value: "#228b22" },
+            { name: "Spring Green", value: "#00ff7f" },
+            { name: "Sea Green", value: "#2e8b57" },
+            { name: "Dark Sea Green", value: "#8fbc8f" },
+            { name: "Light Sea Green", value: "#20b2aa" },
+            { name: "Medium Sea Green", value: "#3cb371" },
+            { name: "Pale Green", value: "#98fb98" },
+            { name: "Dark Olive Green", value: "#556b2f" },
+            { name: "Olive Drab", value: "#6b8e23" },
+            { name: "Yellow Green", value: "#9acd32" },
+            { name: "Lime Green", value: "#32cd32" },
+            { name: "Green Yellow", value: "#adff2f" },
+            { name: "Chartreuse", value: "#7fff00" },
+            { name: "Lawn Green", value: "#7cfc00" },
+            { name: "Medium Spring Green", value: "#00fa9a" },
+            { name: "Dark Cyan", value: "#008b8b" },
+            { name: "Light Cyan", value: "#e0ffff" },
+            { name: "Pale Turquoise", value: "#afeeee" },
+            { name: "Aqua Marine", value: "#7fffd4" },
+            { name: "Medium Turquoise", value: "#48d1cc" },
+            { name: "Dark Turquoise", value: "#00ced1" },
+            { name: "Cadet Blue", value: "#5f9ea0" },
+            { name: "Steel Blue", value: "#4682b4" },
+            { name: "Light Steel Blue", value: "#b0c4de" },
+            { name: "Powder Blue", value: "#b0e0e6" },
+            { name: "Light Blue", value: "#87ceeb" },
+            { name: "Sky Blue", value: "#87ceeb" },
+            { name: "Light Sky Blue", value: "#87cefa" },
+            { name: "Deep Sky Blue", value: "#00bfff" },
+            { name: "Dodger Blue", value: "#1e90ff" },
+            { name: "Cornflower Blue", value: "#6495ed" },
+            { name: "Royal Blue", value: "#4169e1" },
+            { name: "Medium Blue", value: "#0000cd" },
+            { name: "Dark Blue", value: "#00008b" },
+            { name: "Midnight Blue", value: "#191970" },
+            { name: "Navy Blue", value: "#000080" },
+            { name: "Dark Slate Blue", value: "#483d8b" },
+            { name: "Slate Blue", value: "#6a5acd" },
+            { name: "Medium Slate Blue", value: "#7b68ee" },
+            { name: "Light Slate Blue", value: "#8470ff" },
+            { name: "Medium Purple", value: "#9370db" },
+            { name: "Blue Violet", value: "#8a2be2" },
+            { name: "Indigo", value: "#4b0082" },
+            { name: "Dark Orchid", value: "#9932cc" },
+            { name: "Dark Violet", value: "#9400d3" },
+            { name: "Medium Orchid", value: "#ba55d3" },
+            { name: "Thistle", value: "#d8bfd8" },
+            { name: "Plum", value: "#dda0dd" },
+            { name: "Violet", value: "#ee82ee" },
+            { name: "Magenta", value: "#ff00ff" },
+            { name: "Fuchsia", value: "#ff00ff" },
+            { name: "Dark Magenta", value: "#8b008b" },
+            { name: "Purple", value: "#800080" },
+            { name: "Medium Violet Red", value: "#c71585" },
+            { name: "Pale Violet Red", value: "#db7093" },
+            { name: "Deep Pink", value: "#ff1493" },
+            { name: "Hot Pink", value: "#ff69b4" },
+            { name: "Light Pink", value: "#ffb6c1" },
+            { name: "Pink", value: "#ffc0cb" },
+            { name: "Antique White", value: "#faebd7" },
+            { name: "Beige", value: "#f5f5dc" },
+            { name: "Bisque", value: "#ffe4c4" },
+            { name: "Blanched Almond", value: "#ffebcd" },
+            { name: "Wheat", value: "#f5deb3" },
+            { name: "Corn Silk", value: "#fff8dc" },
+            { name: "Lemon Chiffon", value: "#fffacd" },
+            { name: "Light Golden Rod Yellow", value: "#fafad2" },
+            { name: "Light Yellow", value: "#ffffe0" },
+            { name: "Saddle Brown", value: "#8b4513" },
+            { name: "Sienna", value: "#a0522d" },
+            { name: "Chocolate", value: "#d2691e" },
+            { name: "Peru", value: "#cd853f" },
+            { name: "Sandy Brown", value: "#f4a460" },
+            { name: "Burly Wood", value: "#deb887" },
+            { name: "Tan", value: "#d2b48c" },
+            { name: "Rosy Brown", value: "#bc8f8f" },
+            { name: "Moccasin", value: "#ffe4b5" },
+            { name: "Navajo White", value: "#ffdead" },
+            { name: "Peach Puff", value: "#ffdab9" },
+            { name: "Misty Rose", value: "#ffe4e1" },
+            { name: "Lavender Blush", value: "#fff0f5" },
+            { name: "Seashell", value: "#fff5ee" },
+            { name: "Old Lace", value: "#fdf5e6" },
+            { name: "Ivory", value: "#fffff0" },
+            { name: "Honeydew", value: "#f0fff0" },
+            { name: "Mint Cream", value: "#f5fffa" },
+            { name: "Azure", value: "#f0ffff" },
+            { name: "Alice Blue", value: "#f0f8ff" },
+            { name: "Ghost White", value: "#f8f8ff" },
+            { name: "White Smoke", value: "#f5f5f5" },
+            { name: "Gainsboro", value: "#dcdcdc" },
+            { name: "Light Gray", value: "#d3d3d3" },
+            { name: "Silver", value: "#c0c0c0" },
+            { name: "Dark Gray", value: "#a9a9a9" },
+            { name: "Gray", value: "#808080" },
+            { name: "Dim Gray", value: "#696969" },
+            { name: "Light Slate Gray", value: "#778899" },
+            { name: "Slate Gray", value: "#708090" },
+            { name: "Dark Slate Gray", value: "#2f4f4f" },
+            { name: "Black", value: "#000000" }
+        ];
+
+        // Initialize the game
+        function initGame() {
+            generateColorPalette();
+            loadRandomImage();
+            updateCoinDisplay();
+            
+            // Add debug info
+            console.log('ColorJoy game initialized!');
+            console.log('Available colors:', colorPalette.length);
+        }
+
+        // Generate color palette
+        function generateColorPalette() {
+            const colorGrid = document.getElementById('colorGrid');
+            colorGrid.innerHTML = '';
+
+            colorPalette.forEach(color => {
+                const colorItem = document.createElement('div');
+                colorItem.className = 'color-item';
+                colorItem.style.backgroundColor = color.value;
+                colorItem.draggable = true;
+                colorItem.dataset.color = color.value;
+                colorItem.dataset.name = color.name;
+                
+                // Add click event for mobile/touch devices
+                colorItem.addEventListener('click', handleColorClick);
+                colorItem.addEventListener('dragstart', handleDragStart);
+                colorItem.addEventListener('dragend', handleDragEnd);
+                
+                colorGrid.appendChild(colorItem);
+            });
+        }
+
+        // Handle color click (for mobile/touch)
+        function handleColorClick(e) {
+            console.log('Color clicked:', e.target.dataset.color, e.target.dataset.name);
+            
+            // Remove previous selection
+            if (selectedColorElement) {
+                selectedColorElement.classList.remove('selected');
+            }
+            
+            // Select new color
+            selectedColor = e.target.dataset.color;
+            selectedColorElement = e.target;
+            e.target.classList.add('selected');
+            
+            console.log('Selected color set to:', selectedColor);
+            
+            // Show selected color indicator
+            showSelectedColorIndicator(e.target.dataset.color, e.target.dataset.name);
+            
+            // Highlight zones that can be colored with this color
+            highlightCompatibleZones(e.target.dataset.color);
+        }
+
+        // Handle drag start
+        function handleDragStart(e) {
+            console.log('Drag started with color:', e.target.dataset.color);
+            currentDraggedColor = e.target.dataset.color;
+            e.target.classList.add('dragging');
+            
+            // Also select the color when dragging starts
+            if (selectedColorElement) {
+                selectedColorElement.classList.remove('selected');
+            }
+            selectedColor = e.target.dataset.color;
+            selectedColorElement = e.target;
+            e.target.classList.add('selected');
+            showSelectedColorIndicator(e.target.dataset.color, e.target.dataset.name);
+            highlightCompatibleZones(e.target.dataset.color);
+        }
+
+        // Handle drag end
+        function handleDragEnd(e) {
+            e.target.classList.remove('dragging');
+            currentDraggedColor = null;
+        }
+
+        // Load a random image
+        function loadRandomImage() {
+            const images = getImageLibrary();
+            const randomImage = images[Math.floor(Math.random() * images.length)];
+            displayImage(randomImage);
+        }
+
+        // Get image library
+        function getImageLibrary() {
+            return [
+                {
+                    id: 'butterfly',
+                    name: 'Butterfly',
+                    zones: [
+                        { id: 'body', color: '#8B4513', x: 45, y: 20, width: 10, height: 60 },
+                        { id: 'wing1', color: '#FF6B6B', x: 20, y: 20, width: 25, height: 20 },
+                        { id: 'wing2', color: '#4ECDC4', x: 55, y: 20, width: 25, height: 20 },
+                        { id: 'wing3', color: '#45B7D1', x: 20, y: 50, width: 25, height: 20 },
+                        { id: 'wing4', color: '#96CEB4', x: 55, y: 50, width: 25, height: 20 }
+                    ]
+                },
+                {
+                    id: 'flower',
+                    name: 'Flower',
+                    zones: [
+                        { id: 'stem', color: '#228B22', x: 48, y: 60, width: 4, height: 30 },
+                        { id: 'petal1', color: '#FF69B4', x: 35, y: 20, width: 15, height: 15 },
+                        { id: 'petal2', color: '#FF1493', x: 50, y: 20, width: 15, height: 15 },
+                        { id: 'petal3', color: '#FF69B4', x: 35, y: 40, width: 15, height: 15 },
+                        { id: 'petal4', color: '#FF1493', x: 50, y: 40, width: 15, height: 15 },
+                        { id: 'center', color: '#FFD700', x: 42, y: 30, width: 16, height: 16 }
+                    ]
+                },
+                {
+                    id: 'house',
+                    name: 'House',
+                    zones: [
+                        { id: 'roof', color: '#8B4513', x: 20, y: 20, width: 60, height: 30 },
+                        { id: 'wall', color: '#F5DEB3', x: 30, y: 50, width: 40, height: 40 },
+                        { id: 'door', color: '#654321', x: 45, y: 60, width: 10, height: 30 },
+                        { id: 'window1', color: '#87CEEB', x: 35, y: 55, width: 8, height: 8 },
+                        { id: 'window2', color: '#87CEEB', x: 57, y: 55, width: 8, height: 8 }
+                    ]
+                }
+            ];
+        }
+
+        // Display image with zones
+        function displayImage(imageData) {
+            currentImage = imageData;
+            currentZones = imageData.zones;
+            filledZones.clear();
+            
+            // Clear selected color
+            if (selectedColorElement) {
+                selectedColorElement.classList.remove('selected');
+                selectedColorElement = null;
+                selectedColor = null;
+            }
+            hideSelectedColorIndicator();
+            
+            const imageContainer = document.getElementById('imageContainer');
+            imageContainer.innerHTML = '';
+
+            // Create SVG with explicit dimensions
+            const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+            svg.setAttribute('width', '400');
+            svg.setAttribute('height', '400');
+            svg.setAttribute('viewBox', '0 0 100 100');
+            svg.style.border = '2px solid #ccc';
+            svg.style.backgroundColor = '#f9f9f9';
+
+            console.log('Creating SVG with', imageData.zones.length, 'zones');
+
+            // Add zones - ALL AS RECTANGLES
+            imageData.zones.forEach((zone, index) => {
+                const rect = document.createElementNS('http://www.w3.org/2000/svg', 'rect');
+                rect.setAttribute('x', zone.x);
+                rect.setAttribute('y', zone.y);
+                rect.setAttribute('width', zone.width);
+                rect.setAttribute('height', zone.height);
+                rect.setAttribute('fill', 'transparent');
+                rect.setAttribute('stroke', '#000');
+                rect.setAttribute('stroke-width', '2');
+                rect.setAttribute('class', 'color-zone');
+                rect.setAttribute('data-zone-id', zone.id);
+                rect.setAttribute('data-expected-color', zone.color);
+                rect.style.cursor = 'pointer';
+                
+                console.log('Creating zone:', zone.id, 'at', zone.x, zone.y, zone.width, zone.height);
+                
+                // Add event listeners with debugging
+                rect.addEventListener('click', function(e) {
+                    console.log('Zone clicked:', zone.id, 'Selected color:', selectedColor);
+                    handleZoneClick(e);
+                });
+                
+                rect.addEventListener('dragover', function(e) {
+                    console.log('Drag over zone:', zone.id);
+                    handleDragOver(e);
+                });
+                
+                rect.addEventListener('drop', function(e) {
+                    console.log('Drop on zone:', zone.id, 'Dragged color:', currentDraggedColor);
+                    handleDrop(e);
+                });
+                
+                svg.appendChild(rect);
+                console.log('Zone', zone.id, 'added to SVG');
+            });
+
+            imageContainer.appendChild(svg);
+            console.log('SVG added to container');
+            updateProgress();
+            
+            // Show required colors for this image
+            showRequiredColors(imageData.zones);
+        }
+        
+        // Show required colors for current image
+        function showRequiredColors(zones) {
+            const requiredColors = [...new Set(zones.map(zone => zone.color))];
+            console.log('Required colors for this image:', requiredColors);
+            
+            // Highlight required colors in palette
+            const colorItems = document.querySelectorAll('.color-item');
+            colorItems.forEach(item => {
+                const color = item.dataset.color;
+                if (requiredColors.includes(color)) {
+                    item.style.boxShadow = '0 0 10px rgba(0, 255, 0, 0.5)';
+                    item.title = `Required color: ${item.dataset.name}`;
+                } else {
+                    item.style.boxShadow = '';
+                    item.title = item.dataset.name;
+                }
+            });
+        }
+
+        // Handle zone click (for mobile/touch)
+        function handleZoneClick(e) {
+            if (!selectedColor) return;
+            
+            const zone = e.target;
+            const expectedColor = zone.dataset.expectedColor;
+            const zoneId = zone.dataset.zoneId;
+            
+            applyColorToZone(zone, selectedColor, expectedColor, zoneId, e);
+        }
+
+        // Handle drag over
+        function handleDragOver(e) {
+            e.preventDefault();
+        }
+
+        // Handle drop
+        function handleDrop(e) {
+            e.preventDefault();
+            
+            if (!currentDraggedColor) return;
+            
+            const zone = e.target;
+            const expectedColor = zone.dataset.expectedColor;
+            const zoneId = zone.dataset.zoneId;
+            
+            applyColorToZone(zone, currentDraggedColor, expectedColor, zoneId, e);
+        }
+
+        // Apply color to zone (shared logic)
+        function applyColorToZone(zone, color, expectedColor, zoneId, event) {
+            console.log('=== APPLY COLOR TO ZONE ===');
+            console.log('Zone element:', zone);
+            console.log('Color to apply:', color);
+            console.log('Zone ID:', zoneId);
+            
+            // ALWAYS apply the color - no restrictions!
+            console.log('APPLYING COLOR - No restrictions!');
+            zone.setAttribute('fill', color);
+            zone.classList.add('filled');
+            filledZones.add(zoneId);
+            
+            console.log('Zone fill set to:', zone.getAttribute('fill'));
+            
+            // Award coins for any coloring
+            const coinsEarned = 5 + (streak * 2);
+            coins += coinsEarned;
+            streak++;
+            
+            // Show toast
+            showToast(messages[Math.floor(Math.random() * messages.length)]);
+            
+            // Coin animation
+            const rect = zone.getBoundingClientRect();
+            createCoinAnimation(rect.left + rect.width/2, rect.top + rect.height/2);
+            
+            // Update progress
+            updateProgress();
+            
+            // Check completion
+            if (filledZones.size === currentZones.length) {
+                setTimeout(() => showCompletionScreen(), 1000);
+            }
+            
+            updateCoinDisplay();
+            saveProgress();
+        }
+
+        // Show toast message
+        function showToast(message) {
+            const toastContainer = document.getElementById('toastContainer');
+            const toast = document.createElement('div');
+            toast.className = 'toast';
+            toast.textContent = message;
+            
+            toastContainer.appendChild(toast);
+            
+            setTimeout(() => toast.classList.add('show'), 100);
+            setTimeout(() => {
+                toast.classList.remove('show');
+                setTimeout(() => toast.remove(), 300);
+            }, 2000);
+        }
+
+        // Create coin animation
+        function createCoinAnimation(x, y) {
+            const coin = document.createElement('div');
+            coin.className = 'coin-animation';
+            coin.textContent = '🪙';
+            coin.style.left = x + 'px';
+            coin.style.top = y + 'px';
+            
+            document.body.appendChild(coin);
+            
+            setTimeout(() => coin.remove(), 1000);
+        }
+
+        // Update progress
+        function updateProgress() {
+            const totalZones = currentZones.length;
+            const filledCount = filledZones.size;
+            const percentage = Math.round((filledCount / totalZones) * 100);
+            
+            document.getElementById('progressFill').style.width = percentage + '%';
+            document.getElementById('progressText').textContent = 
+                `Progress: ${filledCount}/${totalZones} zones (${percentage}%)`;
+        }
+
+        // Update coin display
+        function updateCoinDisplay() {
+            document.getElementById('coinCount').textContent = coins;
+        }
+
+        // Show completion screen
+        function showCompletionScreen() {
+            const bonusCoins = Math.floor(currentZones.length * 2);
+            coins += bonusCoins;
+            updateCoinDisplay();
+            
+            document.getElementById('completionScreen').style.display = 'flex';
+            saveProgress();
+        }
+
+        // Close completion screen
+        function closeCompletion() {
+            document.getElementById('completionScreen').style.display = 'none';
+        }
+
+        // Next image
+        function nextImage() {
+            closeCompletion();
+            loadRandomImage();
+        }
+
+        // Save progress
+        function saveProgress() {
+            localStorage.setItem('colorJoyCoins', coins.toString());
+        }
+
+        // Show selected color indicator
+        function showSelectedColorIndicator(color, name) {
+            let indicator = document.getElementById('selectedColorIndicator');
+            if (!indicator) {
+                indicator = document.createElement('div');
+                indicator.id = 'selectedColorIndicator';
+                indicator.className = 'selected-color-indicator';
+                document.body.appendChild(indicator);
+            }
+            
+            indicator.innerHTML = `
+                <div class='selected-color-preview' style='background-color: ${color}'></div>
+                <div class='selected-color-name'>${name}</div>
+            `;
+            indicator.style.display = 'flex';
+        }
+
+        // Hide selected color indicator
+        function hideSelectedColorIndicator() {
+            const indicator = document.getElementById('selectedColorIndicator');
+            if (indicator) {
+                indicator.style.display = 'none';
+            }
+        }
+
+        // Highlight compatible zones
+        function highlightCompatibleZones(color) {
+            const zones = document.querySelectorAll('.color-zone');
+            zones.forEach(zone => {
+                const expectedColor = zone.dataset.expectedColor;
+                if (expectedColor === color && !zone.classList.contains('filled')) {
+                    zone.classList.add('highlight');
+                } else {
+                    zone.classList.remove('highlight');
+                }
+            });
+        }
+
+        // Test function to verify functionality
+        function testColoring() {
+            console.log('=== TESTING COLORING FUNCTIONALITY ===');
+            console.log('Current image:', currentImage);
+            console.log('Current zones:', currentZones);
+            console.log('Selected color:', selectedColor);
+            console.log('Current dragged color:', currentDraggedColor);
+            
+            // Test with first zone and its expected color
+            if (currentZones.length > 0) {
+                const testZone = document.querySelector('[data-zone-id="' + currentZones[0].id + '"]');
+                const expectedColor = currentZones[0].color;
+                
+                console.log('Testing with zone:', currentZones[0].id, 'and expected color:', expectedColor);
+                
+                if (testZone) {
+                    console.log('Zone found, applying expected color...');
+                    applyColorToZone(testZone, expectedColor, expectedColor, currentZones[0].id, null);
+                } else {
+                    console.log('Zone not found!');
+                }
+            }
+        }
+        
+        // Simple test - just click any color and any zone
+        function simpleTest() {
+            console.log('=== SIMPLE TEST ===');
+            console.log('Available zones:', document.querySelectorAll('.color-zone').length);
+            console.log('Available colors:', document.querySelectorAll('.color-item').length);
+            
+            // Set a test color
+            selectedColor = '#FF6B6B';
+            console.log('Set test color to:', selectedColor);
+            
+            // Try to color first zone
+            const firstZone = document.querySelector('.color-zone');
+            if (firstZone) {
+                console.log('Found first zone:', firstZone.dataset.zoneId);
+                console.log('Expected color:', firstZone.dataset.expectedColor);
+                applyColorToZone(firstZone, selectedColor, firstZone.dataset.expectedColor, firstZone.dataset.zoneId, null);
+            }
+        }
+        
+        // Make test functions global for debugging
+        window.testColoring = testColoring;
+        window.simpleTest = simpleTest;
+
+        // Initialize game when page loads
+        document.addEventListener('DOMContentLoaded', initGame);
+    </script>
+</body>
+</html>

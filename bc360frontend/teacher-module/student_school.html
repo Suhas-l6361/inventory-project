@@ -1,0 +1,1016 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width"/>
+  <title>BC360</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css"/>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@500;700&display=swap" rel="stylesheet"/>
+  <style>
+    :root {
+      --sidebar1: #0b3558;
+      --sidebar2: #1277bc;
+      --sidebar-shadow: 0 4px 26px #1d26401c;
+      --sidebar-width: 245px;
+      --accent: #209194;
+      --accent-light: #e6f7f9;
+      --bg: #f5f6fa;
+      --card: #fff;
+      --border: #e3e7ef;
+      --label: #264a5e;
+      --input: #234042;
+      --subtle: #6e96a5;
+      --error: #ff547c;
+      --required: #ffbd03;
+      --radius: 13px;
+      --shadow: 0 1.5px 10px #1d264015;
+      --success: #26bf67;
+    }
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      font-family: 'Inter', Arial, sans-serif;
+      background: var(--bg);
+      min-height: 100vh;
+      width: 100vw;
+      color: var(--input);
+      overflow-x: hidden;
+    }
+    .app-flex {
+      display: flex;
+      flex-direction: row;
+      min-height: 100vh;
+      width: 100vw;
+    }
+    .sidebar {
+      width: var(--sidebar-width);
+      min-width: var(--sidebar-width);
+      background: linear-gradient(180deg, var(--sidebar1) 0%, var(--sidebar2) 100%);
+      color: #fff;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      box-shadow: var(--sidebar-shadow);
+      z-index: 10;
+      height: 100vh;
+      position: fixed;
+      left: 0; top: 0;
+      transition: left 0.28s;
+      overflow-y: auto;
+      scrollbar-width: thin;
+      scrollbar-color: #cce6ff #fff;
+    }
+    .sidebar::-webkit-scrollbar { width: 6px; background: #f1f5fc;}
+    .sidebar::-webkit-scrollbar-thumb { background: #cce6ff; border-radius: 4px;}
+    .sidebar .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-size: 1.25rem;
+      font-weight: 700;
+      padding: 32px 0 14px 19px;
+      letter-spacing: 0.02em;
+      transition: transform 0.2s ease;
+    }
+    .sidebar .brand:hover {
+      transform: translateX(5px);
+    }
+    .sidebar .brand img {
+      width: 36px; height: 36px;
+      border-radius: 9px;
+      border: 1.5px solid #fff;
+      background: #fff;
+      object-fit: cover;
+      box-shadow: 0 2px 5px #26bf6720;
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+    .sidebar .brand:hover img {
+      transform: scale(1.05);
+      box-shadow: 0 4px 12px #26bf6740;
+    }
+    .sidebar hr {
+      border: 0; border-top: 1.3px solid #ffffff22; margin: 0 12px 16px 12px;
+    }
+    .sidebar ul {
+      list-style: none; padding: 0; margin: 0;
+    }
+    .sidebar ul li { margin: 0; }
+    .sidebar ul li a {
+      color: #fff;
+      font-size: 1.06rem;
+      text-decoration: none;
+      display: flex;
+      align-items: center;
+      padding: 12px 10px 12px 24px;
+      border-radius: 7px 0 0 7px;
+      transition: all 0.22s ease;
+      font-weight: 500;
+      gap: 13px;
+      position: relative;
+      overflow: hidden;
+    }
+    .sidebar ul li a::before {
+      content: '';
+      position: absolute;
+      left: 0;
+      top: 0;
+      height: 100%;
+      width: 0;
+      background: linear-gradient(90deg, rgba(255,255,255,0.1) 0%, rgba(255,255,255,0.05) 100%);
+      transition: width 0.3s ease;
+    }
+    .sidebar ul li a:hover::before {
+      width: 100%;
+    }
+    .sidebar ul li a.active, .sidebar ul li a:hover {
+      background: rgba(255,255,255,0.15);
+      transform: translateX(5px);
+      box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+    }
+    .sidebar ul li a i {
+      transition: transform 0.2s ease, color 0.2s ease;
+    }
+    .sidebar ul li a:hover i {
+      transform: scale(1.1);
+      color: #fff;
+    }
+    .sidebar .logout {
+      border-top: 1px solid rgba(255,255,255,0.2);
+      margin-top: 15px;
+      padding: 24px 0 28px 10px;
+    }
+    .sidebar .logout a {
+      color: #fff;
+      font-size: 1.05rem;
+      text-decoration: none;
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      padding: 10px 12px 10px 24px;
+      border-radius: 6px;
+      transition: all 0.22s ease;
+      position: relative;
+      overflow: hidden;
+    }
+    .sidebar .logout a::before {
+      content: '';
+      position: absolute;
+      left: 0;
+      top: 0;
+      height: 100%;
+      width: 0;
+      background: linear-gradient(90deg, rgba(255,255,255,0.1) 0%, rgba(255,255,255,0.05) 100%);
+      transition: width 0.3s ease;
+    }
+    .sidebar .logout a:hover::before {
+      width: 100%;
+    }
+    .sidebar .logout a:hover { 
+      background: rgba(255,255,255,0.15);
+      transform: translateX(5px);
+      box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+    }
+    .sidebar .logout a i {
+      transition: transform 0.2s ease;
+    }
+    .sidebar .logout a:hover i {
+      transform: scale(1.1);
+    }
+    .main-content {
+      margin-left: var(--sidebar-width);
+      flex: 1;
+      width: calc(100vw - var(--sidebar-width));
+      min-height: 100vh;
+      background: var(--bg);
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      position: relative;
+      padding: 0;
+      transition: margin-left 0.28s;
+    }
+    .top-bar {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      gap: 15px;
+      background: #f8fafd;
+      border-bottom: 1.3px solid var(--border);
+      padding: 25px 32px 18px 32px;
+      font-size: 1.32rem;
+      font-weight: 700;
+      letter-spacing: 0.01em;
+      color: var(--accent);
+      position: relative;
+      z-index: 2;
+    }
+    .top-bar .fa-user-graduate {
+      font-size: 2.1rem;
+      color: var(--accent);
+    }
+
+    /* Hamburger/Close icon */
+    .sidebar-hamburger {
+      display: none;
+      position: fixed;
+      top: 18px;
+      left: 19px;
+      z-index: 9999; /* Increased for always on top */
+      font-size: 2.1rem;
+      background: #fff;
+      color: var(--sidebar1);
+      border: none;
+      border-radius: 7px;
+      padding: 6px 14px 7px 14px;
+      box-shadow: 0 2px 12px #1d264010;
+      cursor: pointer;
+      transition: background 0.18s, color 0.18s;
+    }
+    .sidebar-hamburger.menu-open {
+      background: #e4f0fc;
+      color: #217ee3;
+    }
+    .sidebar-hamburger .fa-times { display: none; }
+    .sidebar-hamburger.menu-open .fa-bars { display: none; }
+    .sidebar-hamburger.menu-open .fa-times { display: inline; }
+
+    .sidebar-overlay {
+      display: none;
+      position: fixed;
+      top: 0; left: 0; right: 0; bottom: 0;
+      background: rgba(30,40,60,0.18);
+      z-index: 899;
+      transition: opacity 0.2s;
+    }
+    .sidebar-overlay.active { display: block; }
+
+    .form-card {
+      width: 100%;
+      max-width: 890px;
+      margin: 28px auto 0 auto;
+      background: var(--card);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: 36px 29px 18px 29px;
+      border-bottom: 1.6px solid var(--border);
+      border-top: 5px solid var(--accent);
+      display: flex;
+      flex-direction: column;
+      gap: 0;
+    }
+    .form-section-title {
+      font-size: 1.13rem;
+      font-weight: 700;
+      margin: 15px 0 7px 0;
+      color: #238178;
+      letter-spacing: 0.01em;
+      padding-top: 5px;
+    }
+    .class-select-row {
+      display: flex;
+      gap: 15px;
+      margin-bottom: 24px;
+      width: 100%;
+      flex-wrap: wrap;
+    }
+    .class-radio-btn {
+      position: relative;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 1.01rem;
+      color: var(--label);
+      padding: 7px 18px 7px 12px;
+      background: var(--accent-light);
+      border: 1.5px solid var(--border);
+      border-radius: 8px;
+      cursor: pointer;
+      font-weight: 600;
+      min-width: 95px;
+      user-select: none;
+      transition: border .15s, color .18s, background .15s;
+    }
+    .class-radio-btn.selected {
+      border: 2px solid var(--accent);
+      color: var(--accent);
+      background: #f6fbff;
+    }
+    .class-radio-btn input[type="radio"] { display: none; }
+    .form-fields {
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      gap: 13px;
+      margin-top: 10px;
+    }
+    .field-row {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      width: 100%;
+      margin-bottom: 0;
+    }
+    .field-label {
+      min-width: 172px;
+      font-size: 1.01rem;
+      color: var(--label);
+      font-weight: 600;
+      margin-bottom: 0;
+      letter-spacing: 0.01em;
+    }
+    .input-group {
+      flex: 1;
+      position: relative;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .input-group .fa {
+      position: absolute;
+      left: 12px;
+      color: var(--accent);
+      font-size: 1.01rem;
+      top: 50%;
+      transform: translateY(-50%);
+      opacity: 0.89;
+    }
+    .input-group input, .input-group select, .input-group textarea {
+      width: 100%;
+      font-size: 1.03rem;
+      padding: 10px 12px 10px 37px;
+      border-radius: 7px;
+      border: 1.5px solid var(--border);
+      background: #fafdff;
+      color: var(--input);
+      outline: none;
+      transition: border .15s;
+      font-family: inherit;
+    }
+    .input-group textarea { resize: vertical; min-height: 38px; }
+    .input-group input:focus, .input-group select:focus, .input-group textarea:focus {
+      border-color: var(--accent);
+    }
+    .input-group input[type="file"] {
+      padding-left: 37px !important;
+      background: none;
+    }
+    .input-group input[type="file"]::-webkit-file-upload-button {
+      background: var(--accent-light);
+      color: var(--accent);
+      border: none;
+      border-radius: 5px;
+      padding: 5px 14px;
+      font-weight: 600;
+      font-family: inherit;
+      cursor: pointer;
+      font-size: 1rem;
+      transition: background 0.13s;
+      margin-right: 7px;
+    }
+    .input-group input[type="file"]:hover::-webkit-file-upload-button {
+      background: #c0f2f7;
+    }
+    .photo-preview {
+      width: 44px; height: 44px;
+      object-fit: cover;
+      border-radius: 6px;
+      margin-left: 13px;
+      box-shadow: 0 1px 5px #2563eb12;
+      border: 1.3px solid var(--border);
+      display: none;
+    }
+    .btn-row {
+      display: flex;
+      gap: 10px;
+      justify-content: center;
+      margin-top: 5px;
+    }
+    .submit-btn {
+      background: var(--accent);
+      color: #fff;
+      font-weight: 700;
+      border: none;
+      border-radius: 8px;
+      padding: 10px 38px;
+      font-size: 1.08rem;
+      cursor: pointer;
+      transition: background .13s;
+      margin-bottom: 3px;
+      box-shadow: 0 2px 5px #20919420;
+    }
+    .submit-btn:hover { background: #15626a; }
+    .reset-btn {
+      background: #fff;
+      color: var(--accent);
+      font-weight: 700;
+      border: 2px solid var(--accent);
+      border-radius: 8px;
+      padding: 10px 28px;
+      font-size: 1.08rem;
+      cursor: pointer;
+      transition: background .14s, color .14s;
+      margin-bottom: 3px;
+    }
+    .reset-btn:hover { background: var(--accent-light); color: #15626a; }
+    .students-table-container {
+      margin: 0;
+      padding: 0 0 22px 0;
+      width: 100%;
+      max-width: 890px;
+      background: var(--card);
+      border-radius: 0 0 var(--radius) var(--radius);
+      box-shadow: var(--shadow);
+      overflow-x: auto;
+      margin-left: auto;
+      margin-right: auto;
+    }
+    .students-table-title {
+      font-size: 1.13rem;
+      font-weight: 700;
+      color: var(--accent);
+      margin: 0 0 11px 14px;
+      padding-top: 23px;
+      padding-bottom: 4px;
+      letter-spacing: 0.01em;
+      display: flex; align-items: center; gap: 7px;
+    }
+    .download-row {
+      margin: 8px 0 8px 15px;
+      display: flex;
+      gap: 10px;
+      align-items: center;
+    }
+    .excel-btn, .pdf-btn {
+      background: var(--success);
+      color: #fff;
+      font-weight: 600;
+      border: none;
+      border-radius: 7px;
+      padding: 7px 16px;
+      font-size: 1rem;
+      cursor: pointer;
+      box-shadow: 0 1px 5px #20919413;
+      transition: background 0.18s;
+    }
+    .pdf-btn { background: #ff7d1c;}
+    .excel-btn:hover { background: #1fae57;}
+    .pdf-btn:hover { background: #e34f0d;}
+    table {
+      border-collapse: collapse;
+      width: 100%;
+      background: #fafdff;
+      border-radius: 8px;
+      overflow: hidden;
+      box-shadow: 0 1.5px 9px #20919409;
+      margin: 0;
+      min-width: 1200px;
+    }
+    th, td {
+      padding: 8px 7px;
+      text-align: left;
+      border-bottom: 1.2px solid #e3e7ef;
+      vertical-align: middle;
+      font-size: 0.97rem;
+    }
+    th {
+      background: #eaf7f8;
+      color: #0d7377;
+      font-weight: 700;
+    }
+    td {
+      color: #28444b;
+      font-weight: 500;
+      background: #fff;
+    }
+    tr th, tr td { border: 1px solid #e7eded; }
+    .actions button {
+      padding: 4px 10px;
+      border-radius: 6px;
+      border: none;
+      font-weight: 600;
+      font-size: .97rem;
+      cursor: pointer;
+      margin: 0 2px;
+    }
+    .edit-btn { background: #d1f2ea; color: #076f60;}
+    .del-btn { background: #ffe2e2; color: #d6002b;}
+    .edit-btn:hover { background: #14b79d; color: #fff;}
+    .del-btn:hover { background: #ff1c1c; color: #fff;}
+    .table-photo {
+      width: 33px; height: 33px;
+      border-radius: 5px;
+      object-fit: cover;
+      box-shadow: 0 1px 6px #20919413;
+      border: 1.1px solid #e3e7ef;
+    }
+    .hidden { display: none !important; }
+    .required-input {
+      border-color: var(--required) !important;
+      background: #fff7e0 !important;
+      box-shadow: 0 1px 4px #ffbd0333;
+    }
+    #casteSelect1 { width: 120px; min-width: 120px; max-width: 140px; }
+    #casteOtherInput1 { width: 230px !important; min-width: 200px !important; max-width: 270px !important; }
+    @media (max-width: 1150px) {
+      .form-card, .students-table-container {max-width: 98vw;}
+      th, td {font-size: 0.96rem;}
+      table {min-width: 900px;}
+      .main-content {min-width: 0; width: 100vw;}
+      .sidebar {
+        left: -260px;
+        position: fixed;
+        width: var(--sidebar-width);
+        max-width: var(--sidebar-width);
+        z-index: 910;
+        transition: left 0.25s;
+      }
+      .sidebar.menu-open {
+        left: 0;
+      }
+      .main-content {
+        margin-left: 0;
+        width: 100vw;
+      }
+      .sidebar-hamburger { display: block; }
+      .sidebar-overlay { display: none; }
+      .sidebar-overlay.active { display: block; }
+    }
+
+    @media (max-width: 700px) {
+      .form-card, .students-table-container {padding: 8px 2vw;}
+      .form-card {padding: 12px 2vw 10px 2vw;}
+      .field-label {min-width: 93px;}
+      table {min-width: 590px;}
+      .main-content {min-width: 0; width: 100vw;}
+      .top-bar {padding: 16px 7px 13px 9px;}
+    }
+    @media (max-width: 480px) {
+      .field-row {flex-direction: column;align-items:flex-start;}
+      .input-group{width:100%;}
+      .field-label{margin-bottom: 3px;}
+      table {min-width: 400px;}
+      .form-card {padding: 6px 2vw;}
+    }
+    @media (max-width: 1150px) {
+      .sidebar {
+        overflow-y: auto !important;
+        max-height: 100vh !important;
+        scrollbar-width: thin;
+      }
+      /* Make hamburger (and X) appear on top-right above sidebar when open */
+      .sidebar-hamburger {
+        left: auto;
+        right: 16px;
+        top: 15px;
+      }
+    }
+    @media (max-width: 600px) {
+      .sidebar-hamburger {
+        right: 8px;
+        top: 10px;
+        font-size: 2.0rem;
+        padding: 4px 10px 5px 10px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <button class="sidebar-hamburger" id="menuToggle" aria-label="Toggle Menu">
+    <i class="fas fa-bars"></i>
+    <i class="fas fa-times"></i>
+  </button>
+  <div class="sidebar-overlay" id="sidebarOverlay"></div>
+  <div class="app-flex">
+    <div class="sidebar" id="sidebar">
+      <div>
+        <div class="brand">
+          <img src="./BC360-logo.jpg"/>
+          Teacher Panel
+        </div>
+        <hr>
+        <ul>
+          <li><a href="./home.html"><i class="fas fa-home"></i> Home</a></li>
+          <li><a href="./student_school.html" class="active"><i class=" fas fa-people-group"></i> Add Students</a></li>
+          <li><a href="./attendance.html"><i class="fas fa-calendar-check"></i> Attendance</a></li>
+          <li><a href="./attendance_retrival.html"><i class="fas fa-chart-line"></i> Attendance Reports</a></li>
+          <li><a href="./lesson-planner.html"><i class="fas fa-book-open"></i> Lesson Planner</a></li>
+          <li><a href="./Assignment_management.html"><i class="fas fa-book-open"></i> Assignment Management</a></li>
+          <li><a href="./online_text.html"><i class="fas fa-file-alt"></i> Online Text</a></li>
+          <li><a href="./marks_entry.html"><i class="fas fa-graduation-cap"></i> Marks Entry</a></li>
+          <li><a href="./student_dashboard.html" ><i class="fas fa-chart-bar"></i> Performance Dashboard</a></li>
+          <li><a href="./time_table.html" ><i class="fas fa-calendar"></i> Timetable Management</a></li>
+          <li><a href="./content_sharing.html" ><i class="fas fa-share-nodes"></i> Content Sharing</a></li>
+          <li><a href="./image_upload.html"><i class="fas fa-cloud-upload-alt"></i> Upload Images</a></li>
+          <li><a href="./display_image.html"><i class="fas fa-images"></i> Gallery</a></li>
+          <li><a href="./respond_parent.html"><i class="fas fa-comments"></i> Parent Communication</a></li>
+          <li><a href="./student_analystics.html" ><i class="fas fa-chart-line"></i> Student Analytics</a></li>
+          <li><a href="./announcement.html"><i class="fas fa-bullhorn"></i> Announcement</a></li>
+          <li><a href="./news.html"><i class="fas fa-newspaper"></i> News</a></li>
+          <li><a href="./changePassword.html"><i class="fas fa-key"></i> Change Password</a></li>
+        </ul>
+      </div>
+      <div class="logout">
+        <a href="#"><i class="fas fa-right-from-bracket"></i> Logout</a>
+      </div>
+    </div>
+    <div class="main-content" id="mainContent">
+      <div class="top-bar">
+        <i class="fa-solid fa-user-graduate"></i>
+        Student Registration - School
+      </div>
+      <div class="form-card">
+        <form id="studentForm" autocomplete="off">
+          <div class="class-select-row" id="classRadioGroup">
+            <label class="class-radio-btn selected"><input type="radio" name="classGroup" value="1-10th" checked/>1-10th</label>
+            <label class="class-radio-btn"><input type="radio" name="classGroup" value="PUC"/>PUC</label>
+            <label class="class-radio-btn"><input type="radio" name="classGroup" value="Degree"/>Degree</label>
+            <label class="class-radio-btn"><input type="radio" name="classGroup" value="Masters"/>Masters</label>
+            <label class="class-radio-btn"><input type="radio" name="classGroup" value="Engineering"/>Engineering</label>
+          </div>
+          <div class="form-fields" id="fields-1-10th">
+            <div class="form-section-title">Personal Information</div>
+            <div class="field-row"><span class="field-label">Full Name</span>
+              <div class="input-group"><i class="fa fa-user"></i>
+                <input type="text" name="fullName" required placeholder="Student's full name"/></div>
+            </div>
+            <div class="field-row"><span class="field-label">Date of Birth</span>
+              <div class="input-group"><i class="fa fa-calendar"></i>
+                <input type="date" name="dob" required max="2025-12-31"/></div>
+            </div>
+            <div class="field-row"><span class="field-label">Gender</span>
+              <div class="input-group"><i class="fa fa-venus-mars"></i>
+                <select name="gender" required>
+                  <option value="">Select</option>
+                  <option>Male</option><option>Female</option><option>Other</option>
+                </select></div>
+            </div>
+            <div class="field-row"><span class="field-label">Aadhar Number</span>
+              <div class="input-group"><i class="fa fa-id-card"></i>
+                <input type="text" name="aadhar" pattern="^\d{4}\s?\d{4}\s?\d{4}$" maxlength="14" required placeholder="XXXX XXXX XXXX"/></div>
+            </div>
+            <div class="field-row"><span class="field-label">Guardian Name</span>
+              <div class="input-group"><i class="fa fa-user-tie"></i>
+                <input type="text" name="guardian" required placeholder="Father/Mother/Guardian"/></div>
+            </div>
+            <div class="field-row"><span class="field-label">Contact Number</span>
+              <div class="input-group"><i class="fa fa-phone"></i>
+                <input type="tel" name="contact" pattern="^\d{10}$" maxlength="10" required placeholder="10-digit number"/></div>
+            </div>
+            <div class="field-row"><span class="field-label">Address</span>
+              <div class="input-group"><i class="fa fa-map-marker-alt"></i>
+                <textarea name="address" rows="2" required placeholder="District, State"></textarea></div>
+            </div>
+            <div class="field-row"><span class="field-label">Current Class</span>
+              <div class="input-group"><i class="fa fa-layer-group"></i>
+                <select name="grade" required>
+                  <option value="">Select</option>
+                  <option>1st</option><option>2nd</option><option>3rd</option><option>4th</option>
+                  <option>5th</option><option>6th</option><option>7th</option><option>8th</option>
+                  <option>9th</option><option>10th</option>
+                </select></div>
+            </div>
+            <div class="field-row"><span class="field-label">Academic Year</span>
+              <div class="input-group"><i class="fa fa-calendar-days"></i>
+                <input type="text" name="academicYear" required placeholder="2024-25" pattern="^[0-9]{4}-[0-9]{2,4}$"/></div>
+            </div>
+            <div class="field-row"><span class="field-label">Medium</span>
+              <div class="input-group"><i class="fa fa-language"></i>
+                <select name="medium" required>
+                  <option value="">Select</option>
+                  <option>English</option><option>Kannada</option><option>Hindi</option><option>Other</option>
+                </select></div>
+            </div>
+            <div class="field-row"><span class="field-label">School/Institution Name</span>
+              <div class="input-group"><i class="fa fa-school-flag"></i>
+                <input type="text" name="school" id="schoolNameInput" required placeholder="School name"/></div>
+            </div>
+            <div class="field-row"><span class="field-label">Passport Photo</span>
+              <div class="input-group"><i class="fa fa-image"></i>
+                <input type="file" name="photo" accept="image/*"/>
+                <img class="photo-preview" id="photoPreview1"/>
+              </div>
+            </div>
+            <div class="field-row"><span class="field-label">Caste/Category</span>
+              <div class="input-group">
+                <select name="caste" id="casteSelect1" required>
+                  <option value="">Select</option>
+                  <option>General</option>
+                  <option>SC</option>
+                  <option>ST</option>
+                  <option>OBC</option>
+                  <option>Other</option>
+                </select>
+                <input type="text" id="casteOtherInput1" class="hidden" placeholder="Specify Caste/Category">
+              </div>
+            </div>
+            <div class="field-row"><span class="field-label">Blood Group</span>
+              <div class="input-group"><i class="fa fa-droplet"></i>
+                <select name="blood" required>
+                  <option value="">Select</option>
+                  <option>A+</option><option>A-</option>
+                  <option>B+</option><option>B-</option>
+                  <option>AB+</option><option>AB-</option>
+                  <option>O+</option><option>O-</option>
+                </select></div>
+            </div>
+            <div class="field-row"><span class="field-label">Disability</span>
+              <div class="input-group"><i class="fa fa-wheelchair"></i>
+                <select name="disability" required>
+                  <option value="">Select</option>
+                  <option>No</option>
+                  <option>Yes</option>
+                </select></div>
+            </div>
+            <div class="field-row"><span class="field-label">Total Fees</span>
+              <div class="input-group"><i class="fa fa-rupee-sign"></i>
+                <input type="number" name="totalFees" min="0" step="0.01" required placeholder="Total Fees"/>
+              </div>
+            </div>
+            <div class="field-row"><span class="field-label">Paid Fees</span>
+              <div class="input-group"><i class="fa fa-rupee-sign"></i>
+                <input type="number" name="paidFees" min="0" step="0.01" required placeholder="Paid Fees"/>
+              </div>
+            </div>
+            <div class="btn-row">
+              <button class="submit-btn" type="submit" id="registerBtn1">Register</button>
+              <button class="reset-btn" type="button" id="resetBtn1">Reset</button>
+            </div>
+          </div>
+        </form>
+      </div>
+      <div class="students-table-container" id="tableSection1" style="display:none;">
+        <div class="students-table-title">
+          <i class="fa-solid fa-users"></i> Registered Students (1-10th)
+        </div>
+        <div class="download-row">
+          <button class="excel-btn" id="excelBtn1">Download Excel</button>
+          <button class="pdf-btn" id="pdfBtn1">Download PDF</button>
+        </div>
+        <div style="overflow-x:auto;">
+          <table id="studentsTable1">
+            <thead>
+              <tr>
+                <th>Student ID</th>
+                <th>Photo</th>
+                <th>Full Name</th>
+                <th>DOB</th>
+                <th>Gender</th>
+                <th>Aadhar</th>
+                <th>Guardian</th>
+                <th>Contact</th>
+                <th>Address</th>
+                <th>Class</th>
+                <th>Year</th>
+                <th>Medium</th>
+                <th>School</th>
+                <th>Caste</th>
+                <th>Blood</th>
+                <th>Disability</th>
+                <th>Total Fees</th>
+                <th>Paid Fees</th>
+                <th>Password</th>
+                <th colspan="2">Actions</th>
+              </tr>
+            </thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js"></script>
+  <script>
+    // Hamburger & sidebar show/hide
+    const sidebar = document.getElementById('sidebar');
+    const menuToggle = document.getElementById('menuToggle');
+    const sidebarOverlay = document.getElementById('sidebarOverlay');
+    let menuOpen = false;
+    function openSidebar() {
+      menuOpen = true;
+      sidebar.classList.add('menu-open');
+      menuToggle.classList.add('menu-open');
+      sidebarOverlay.classList.add('active');
+      document.body.classList.add('sidebar-open');
+    }
+    function closeSidebar() {
+      menuOpen = false;
+      sidebar.classList.remove('menu-open');
+      menuToggle.classList.remove('menu-open');
+      sidebarOverlay.classList.remove('active');
+      document.body.classList.remove('sidebar-open');
+    }
+    menuToggle.addEventListener('click', function(e) {
+      e.stopPropagation();
+      if (!menuOpen) openSidebar();
+      else closeSidebar();
+    });
+    sidebarOverlay.addEventListener('click', function() {
+      closeSidebar();
+    });
+    window.addEventListener('resize', function() {
+      if (window.innerWidth > 1150 && menuOpen) closeSidebar();
+    });
+    sidebar.querySelectorAll('a').forEach(a=>{
+      a.onclick=()=>{ if(window.innerWidth<=1150) closeSidebar(); }
+    });
+
+    // Rest of JS - all previous code below here (unchanged)...
+    function randomStudentID(prefix) {
+      return prefix + '-' + Math.floor(100000 + Math.random() * 900000);
+    }
+    function randomPassword(len=8){
+      const chars="ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnpqrstuvwxyz23456789";
+      let pwd="";
+      for(let i=0;i<len;i++)pwd+=chars[Math.floor(Math.random()*chars.length)];
+      return pwd;
+    }
+    let students1 = [];
+    let editIndex = null;
+    let editImageDataUrl = "";
+
+    const radios = document.querySelectorAll('.class-radio-btn');
+    let activeClass = "1-10th";
+    radios.forEach(label => {
+      label.onclick = function(){
+        const val = label.querySelector('input').value;
+        if(val === "1-10th") window.location.href = "./student_school.html";
+        else if(val === "PUC") window.location.href = "./student_puc.html";
+        else if(val === "Degree") window.location.href = "./student_degree.html";
+        else if(val === "Masters") window.location.href = "./student_master.html";
+        else if(val === "Engineering") window.location.href = "./student_engineer.html";
+      }
+    });
+    document.getElementById('casteSelect1').onchange = function(){
+      document.getElementById('casteOtherInput1').classList[this.value==='Other'?'remove':'add']('hidden');
+      document.getElementById('casteOtherInput1').required = this.value==='Other';
+    };
+
+    document.querySelector('input[name="photo"]').onchange = function(e) {
+      let preview = document.getElementById('photoPreview1');
+      if(this.files && this.files[0]) {
+        let reader = new FileReader();
+        reader.onload = function(ev) {
+          preview.src = ev.target.result;
+          preview.style.display = 'block';
+          editImageDataUrl = ev.target.result;
+        }
+        reader.readAsDataURL(this.files[0]);
+      } else {
+        if(editImageDataUrl) {
+          preview.src = editImageDataUrl;
+          preview.style.display = 'block';
+        } else {
+          preview.style.display = 'none';
+          preview.src = '';
+        }
+      }
+    }
+    document.getElementById('resetBtn1').onclick = function(){
+      let f = document.forms.studentForm;
+      let retain = {};
+      ["grade","academicYear","medium","school","totalFees","paidFees"].forEach(n=>retain[n]=f[n].value);
+      f.reset();
+      for(let n in retain) f[n].value = retain[n];
+      document.getElementById('photoPreview1').style.display = 'none'; document.getElementById('photoPreview1').src = '';
+      document.getElementById('casteOtherInput1').classList.add('hidden');
+      editIndex = null;
+      editImageDataUrl = "";
+      document.getElementById('tableSection1').style.display = (students1.length) ? "" : "none";
+    }
+    document.getElementById('studentForm').onsubmit = function(e){
+      e.preventDefault();
+      let f = this;
+      if(activeClass==='1-10th'){
+        let data = {};
+        ["fullName","dob","gender","aadhar","guardian","contact","address","grade","academicYear","medium","school","caste","blood","disability","totalFees","paidFees"].forEach(n=>data[n]=f[n].value);
+        if(f["caste"].value==="Other") data["caste"]=document.getElementById('casteOtherInput1').value||"Other";
+        let photoUrl = "";
+        if(f["photo"].files && f["photo"].files[0]){
+          let file = f["photo"].files[0];
+          let reader = new FileReader();
+          reader.onload = function(ev) {
+            photoUrl = ev.target.result;
+            data["photo"]=photoUrl;
+            processSubmit(data, f);
+          }
+          reader.readAsDataURL(file);
+          return;
+        } else if(editImageDataUrl) {
+          photoUrl = editImageDataUrl;
+          data["photo"]=photoUrl;
+        }
+        else {
+          data["photo"] = "";
+        }
+        processSubmit(data, f);
+      } else {
+        alert("Form for this class is not yet implemented.");
+      }
+    }
+    function processSubmit(data, f) {
+      if(editIndex !== null) {
+        data["studentID"] = students1[editIndex].studentID;
+        data["password"] = students1[editIndex].password;
+        students1[editIndex] = data;
+        editIndex = null;
+      } else {
+        data["studentID"]=randomStudentID("STD");
+        data["password"]=randomPassword(8);
+        students1.push(data);
+      }
+      renderTable1();
+      document.getElementById('tableSection1').style.display = (students1.length) ? "" : "none";
+      f.reset();
+      ["grade","academicYear","medium","school","totalFees","paidFees"].forEach(n=>f[n].value = data[n]);
+      document.getElementById('photoPreview1').style.display = 'none'; document.getElementById('photoPreview1').src = '';
+      document.getElementById('casteOtherInput1').classList.add('hidden');
+      editImageDataUrl = "";
+    }
+    function renderTable1(){
+      let tbody = document.querySelector('#studentsTable1 tbody');
+      tbody.innerHTML="";
+      students1.forEach((d, i)=>{
+        let row = document.createElement("tr");
+        row.innerHTML=`
+          <td>${d.studentID||""}</td>
+          <td>${d.photo?'<img class="table-photo" src="'+d.photo+'"/>':""}</td>
+          <td>${d.fullName||""}</td>
+          <td>${d.dob||""}</td>
+          <td>${d.gender||""}</td>
+          <td>${d.aadhar||""}</td>
+          <td>${d.guardian||""}</td>
+          <td>${d.contact||""}</td>
+          <td>${d.address||""}</td>
+          <td>${d.grade||""}</td>
+          <td>${d.academicYear||""}</td>
+          <td>${d.medium||""}</td>
+          <td>${d.school||""}</td>
+          <td>${d.caste||""}</td>
+          <td>${d.blood||""}</td>
+          <td>${d.disability||""}</td>
+          <td>${d.totalFees||""}</td>
+          <td>${d.paidFees||""}</td>
+          <td>${d.password||""}</td>
+          <td class="actions"><button class="edit-btn" onclick="editRow1(${i})">Edit</button></td>
+          <td class="actions"><button class="del-btn" onclick="deleteRow1(${i})">Delete</button></td>
+        `;
+        tbody.appendChild(row);
+      });
+    }
+    window.editRow1 = function(idx){
+      let d = students1[idx];
+      let f = document.forms.studentForm;
+      for(let k in d){if(f[k])f[k].value=d[k];}
+      document.getElementById('photoPreview1').src = d.photo||"";
+      document.getElementById('photoPreview1').style.display = d.photo?'block':'none';
+      document.querySelector('input[name="photo"]').value = '';
+      document.getElementById('casteOtherInput1').classList.add('hidden');
+      if (f["caste"].value === "Other") {
+        document.getElementById('casteOtherInput1').classList.remove('hidden');
+        document.getElementById('casteOtherInput1').value = d.caste;
+      }
+      editIndex = idx;
+      editImageDataUrl = d.photo || "";
+      document.getElementById('tableSection1').style.display = (students1.length) ? "" : "none";
+    }
+    window.deleteRow1 = function(idx){
+      if(confirm("Delete this record?")){students1.splice(idx,1);renderTable1();}
+      document.getElementById('tableSection1').style.display = (students1.length) ? "" : "none";
+    }
+    document.getElementById('excelBtn1').onclick = function(){
+      let ws = XLSX.utils.json_to_sheet(students1);
+      let wb = XLSX.utils.book_new();
+      XLSX.utils.book_append_sheet(wb, ws, "Students");
+      XLSX.writeFile(wb,"students_1-10th.xlsx");
+    };
+    document.getElementById('pdfBtn1').onclick = function(){
+      let doc = new jspdf.jsPDF('l','pt');
+      let schoolName = (document.getElementById('schoolNameInput')?.value || students1[students1.length-1]?.school || "School Name");
+      let schoolAddr = "No. 15, Main Road, Bengaluru, Karnataka";
+      let gradeClass = (document.forms.studentForm["grade"].value || students1[students1.length-1]?.grade || "");
+      doc.setFontSize(20);
+      doc.text(schoolName, doc.internal.pageSize.getWidth()/2, 45, {align:'center'});
+      doc.setFontSize(13);
+      doc.text(schoolAddr, doc.internal.pageSize.getWidth()/2, 67, {align:'center'});
+      doc.setFontSize(13);
+      doc.text(gradeClass, doc.internal.pageSize.getWidth()/2, 87, {align:'center'});
+      let headers=[["Student ID","Full Name","DOB","Gender","Guardian","Contact","Class","Year","Caste","Blood","Disability"]];
+      let data=students1.map(d=>[
+        d.studentID||"", d.fullName||"", d.dob||"", d.gender||"", d.guardian||"", d.contact||"", d.grade||"", d.academicYear||"", d.caste||"", d.blood||"", d.disability||""
+      ]);
+      doc.autoTable({
+        head: headers,
+        body: data,
+        margin: {top: 110},
+        styles:{fontSize:10,cellPadding:4},
+        headStyles:{fillColor:[32,145,148]}
+      });
+      doc.save("students_1-10th.pdf");
+    };
+    document.getElementById('fields-1-10th').classList.remove('hidden');
+  </script>
+</body>
+</html>

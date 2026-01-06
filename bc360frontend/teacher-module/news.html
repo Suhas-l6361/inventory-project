@@ -1,0 +1,3096 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width"/>
+  <title>BC360</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css"/>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@500;600;700&display=swap" rel="stylesheet"/>
+  <style>
+    :root {
+      --sidebar1: #0b3558;
+      --sidebar2: #1277bc;
+      --sidebar-shadow: 0 4px 26px #1d26401c;
+      --sidebar-width: 245px;
+      --accent: #209194;
+      --accent-light: #e6f7f9;
+      --bg: #f5f6fa;
+      --card: #fff;
+      --border: #e3e7ef;
+      --label: #264a5e;
+      --input: #234042;
+      --subtle: #6e96a5;
+      --radius: 13px;
+      --shadow: 0 1.5px 10px #1d264015;
+      --success: #26bf67;
+      --danger: #ef5350;
+      --warning: #ffa726;
+      --info: #2196f3;
+      --note: #e6f2fa;
+      --paper: #fffbe6;
+      --video: #e8f7f1;
+      --link: #f6f2fa;
+      --saved: #ffe5e5;
+      --upcoming: #e8f5e8;
+      --completed: #f5f5f5;
+      --pending: #fff3e0;
+      --approved: #e8f5e8;
+      --rejected: #ffebee;
+    }
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      font-family: 'Inter', Arial, sans-serif;
+      background: var(--bg);
+      min-height: 100vh;
+      width: 100vw;
+      color: var(--input);
+      overflow-x: hidden;
+    }
+    .app-flex { display: flex; flex-direction: row; min-height: 100vh; width: 100vw;}
+    .sidebar {
+      width: var(--sidebar-width); min-width: var(--sidebar-width);
+      background: linear-gradient(180deg, var(--sidebar1) 0%, var(--sidebar2) 100%);
+      color: #fff; display: flex; flex-direction: column; justify-content: space-between;
+      box-shadow: var(--sidebar-shadow); z-index: 10; height: 100vh; position: fixed; left: 0; top: 0;
+      transition: left 0.28s; overflow-y: auto; scrollbar-width: thin; scrollbar-color: #cce6ff #fff;
+    }
+    .sidebar::-webkit-scrollbar { width: 6px; background: #f1f5fc;}
+    .sidebar::-webkit-scrollbar-thumb { background: #cce6ff; border-radius: 4px;}
+    .sidebar .brand {
+      display: flex; align-items: center; gap: 12px;
+      font-size: 1.25rem; font-weight: 700; padding: 32px 0 14px 19px; letter-spacing: 0.02em;
+      transition: transform 0.2s ease;
+    }
+    .sidebar .brand:hover {
+      transform: translateX(5px);
+    }
+    .sidebar .brand img {
+      width: 36px; height: 36px; border-radius: 9px; border: 1.5px solid #fff; background: #fff; object-fit: cover;
+      box-shadow: 0 2px 5px #26bf6720;
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+    .sidebar .brand:hover img {
+      transform: scale(1.05);
+      box-shadow: 0 4px 12px #26bf6740;
+    }
+    .sidebar hr { border: 0; border-top: 1.3px solid #ffffff22; margin: 0 12px 16px 12px; }
+    .sidebar ul { list-style: none; padding: 0; margin: 0; }
+    .sidebar ul li { margin: 0; }
+    .sidebar ul li a {
+      color: #fff; font-size: 1.06rem; text-decoration: none; display: flex; align-items: center;
+      padding: 12px 10px 12px 24px; border-radius: 7px 0 0 7px; transition: all 0.22s ease; font-weight: 500; gap: 13px;
+      position: relative;
+      overflow: hidden;
+    }
+    .sidebar ul li a::before {
+      content: '';
+      position: absolute;
+      left: 0;
+      top: 0;
+      height: 100%;
+      width: 0;
+      background: linear-gradient(90deg, rgba(255,255,255,0.1) 0%, rgba(255,255,255,0.05) 100%);
+      transition: width 0.3s ease;
+    }
+    .sidebar ul li a:hover::before {
+      width: 100%;
+    }
+    .sidebar ul li a.active, .sidebar ul li a:hover { 
+      background: rgba(255,255,255,0.15); 
+      transform: translateX(5px);
+      box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+    }
+    .sidebar ul li a i {
+      transition: transform 0.2s ease, color 0.2s ease;
+    }
+    .sidebar ul li a:hover i {
+      transform: scale(1.1);
+      color: #fff;
+    }
+    .sidebar .logout {
+      border-top: 1px solid rgba(255,255,255,0.2); margin-top: 15px; padding: 24px 0 28px 10px;
+    }
+    .sidebar .logout a {
+      color: #fff; font-size: 1.05rem; text-decoration: none; display: flex; align-items: center;
+      gap: 11px; padding: 10px 12px 10px 24px; border-radius: 6px; transition: all 0.22s ease;
+      position: relative;
+      overflow: hidden;
+    }
+    .sidebar .logout a::before {
+      content: '';
+      position: absolute;
+      left: 0;
+      top: 0;
+      height: 100%;
+      width: 0;
+      background: linear-gradient(90deg, rgba(255,255,255,0.1) 0%, rgba(255,255,255,0.05) 100%);
+      transition: width 0.3s ease;
+    }
+    .sidebar .logout a:hover::before {
+      width: 100%;
+    }
+    .sidebar .logout a:hover { 
+      background: rgba(255,255,255,0.15); 
+      transform: translateX(5px);
+      box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+    }
+    .sidebar .logout a i {
+      transition: transform 0.2s ease;
+    }
+    .sidebar .logout a:hover i {
+      transform: scale(1.1);
+    }
+
+    .main-content {
+      margin-left: var(--sidebar-width); flex: 1; width: calc(100vw - var(--sidebar-width)); min-height: 100vh;
+      background: var(--bg); display: flex; flex-direction: column; align-items: flex-start; position: relative; padding: 0; transition: margin-left 0.28s;
+    }
+    .top-bar {
+      width: 100%; display: flex; align-items: center; justify-content: space-between; background: #f8fafd;
+      border-bottom: 1.3px solid var(--border); padding: 25px 32px 18px 32px;
+      font-size: 1.32rem; font-weight: 700; letter-spacing: 0.01em; color: var(--accent); position: relative; z-index: 2;
+    }
+    .top-bar .fa-home { font-size: 2.1rem; color: var(--accent);}
+    
+    .top-bar-left {
+      display: flex; align-items: center; gap: 15px;
+    }
+    
+    .top-bar-right {
+      display: flex; align-items: center; gap: 20px;
+    }
+    
+    .profile-section {
+      display: flex; align-items: center; gap: 12px; cursor: pointer; padding: 8px 12px;
+      border-radius: 8px; transition: background 0.2s; position: relative;
+    }
+    .profile-section:hover {
+      background: var(--accent-light);
+    }
+    
+    .profile-info {
+      display: flex; flex-direction: column; align-items: flex-end;
+    }
+    .profile-name {
+      font-size: 0.95rem; font-weight: 600; color: var(--label); line-height: 1.2;
+    }
+    .profile-role {
+      font-size: 0.8rem; color: var(--subtle); font-weight: 500;
+    }
+    
+    .profile-avatar {
+      width: 40px; height: 40px; border-radius: 50%; background: var(--accent);
+      display: flex; align-items: center; justify-content: center; color: #fff;
+      font-weight: 600; font-size: 1.1rem; border: 2px solid #fff; box-shadow: 0 2px 8px #1d264010;
+      transition: transform 0.2s;
+    }
+    .profile-avatar:hover {
+      transform: scale(1.05);
+    }
+    
+    .profile-dropdown {
+      position: absolute; top: 100%; right: 0; background: var(--card); border-radius: 8px;
+      box-shadow: 0 4px 20px #1d264020; border: 1px solid var(--border); min-width: 180px;
+      z-index: 1000; opacity: 0; visibility: hidden; transform: translateY(-10px);
+      transition: all 0.2s; margin-top: 8px;
+    }
+    .profile-dropdown.active {
+      opacity: 1; visibility: visible; transform: translateY(0);
+    }
+    
+    .profile-dropdown-item {
+      display: flex; align-items: center; gap: 10px; padding: 12px 16px;
+      color: var(--input); text-decoration: none; font-size: 0.9rem; transition: background 0.15s;
+    }
+    .profile-dropdown-item:hover {
+      background: var(--accent-light); color: var(--accent);
+    }
+    .profile-dropdown-item:first-child {
+      border-radius: 8px 8px 0 0;
+    }
+    .profile-dropdown-item:last-child {
+      border-radius: 0 0 8px 8px;
+      border-top: 1px solid var(--border);
+    }
+    
+    .notification-badge {
+      position: relative;
+    }
+    .notification-icon {
+      font-size: 1.2rem; color: var(--subtle); padding: 8px; border-radius: 6px;
+      transition: all 0.2s; cursor: pointer;
+    }
+    .notification-icon:hover {
+      background: var(--accent-light); color: var(--accent);
+    }
+    .notification-dot {
+      position: absolute; top: 4px; right: 4px; width: 8px; height: 8px;
+      background: var(--danger); border-radius: 50%; border: 2px solid #fff;
+    }
+    
+    /* Custom Popup Styles */
+    .custom-popup-overlay {
+      display: none;
+      position: fixed;
+      top: 0; left: 0; right: 0; bottom: 0;
+      background: rgba(0, 0, 0, 0.5);
+      z-index: 2000;
+      backdrop-filter: blur(4px);
+    }
+    .custom-popup-overlay.active {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    
+    .custom-popup {
+      background: var(--card);
+      border-radius: var(--radius);
+      box-shadow: 0 10px 40px rgba(0, 0, 0, 0.2);
+      max-width: 90vw;
+      max-height: 90vh;
+      overflow-y: auto;
+      animation: popupSlideIn 0.3s ease-out;
+    }
+    
+    @keyframes popupSlideIn {
+      from {
+        opacity: 0;
+        transform: scale(0.9) translateY(-20px);
+      }
+      to {
+        opacity: 1;
+        transform: scale(1) translateY(0);
+      }
+    }
+    
+    .custom-popup-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 20px 25px 15px 25px;
+      border-bottom: 1px solid var(--border);
+    }
+    
+    .custom-popup-title {
+      font-size: 1.3rem;
+      font-weight: 700;
+      color: var(--accent);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    
+    .custom-popup-close {
+      background: none;
+      border: none;
+      font-size: 1.5rem;
+      color: var(--subtle);
+      cursor: pointer;
+      padding: 5px;
+      border-radius: 50%;
+      transition: background 0.15s;
+      width: 35px;
+      height: 35px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .custom-popup-close:hover {
+      background: #f0f0f0;
+    }
+    
+    .custom-popup-body {
+      padding: 20px 25px 25px 25px;
+    }
+    
+    /* Notification Popup */
+    .notification-popup {
+      width: 400px;
+      max-height: 500px;
+    }
+    
+    .notification-list {
+      max-height: 350px;
+      overflow-y: auto;
+    }
+    
+    .notification-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      padding: 15px;
+      border-bottom: 1px solid var(--border);
+      transition: background 0.15s;
+    }
+    .notification-item:hover {
+      background: var(--accent-light);
+    }
+    .notification-item:last-child {
+      border-bottom: none;
+    }
+    
+    .notification-icon-small {
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #fff;
+      font-size: 0.9rem;
+      flex-shrink: 0;
+    }
+    .notification-icon-small.info { background: var(--info); }
+    .notification-icon-small.warning { background: var(--warning); }
+    .notification-icon-small.success { background: var(--success); }
+    .notification-icon-small.danger { background: var(--danger); }
+    
+    .notification-content {
+      flex: 1;
+    }
+    .notification-title {
+      font-weight: 600;
+      color: var(--label);
+      margin-bottom: 4px;
+      font-size: 0.95rem;
+    }
+    .notification-desc {
+      color: var(--subtle);
+      font-size: 0.85rem;
+      line-height: 1.4;
+    }
+    .notification-time {
+      font-size: 0.8rem;
+      color: var(--subtle);
+      margin-top: 4px;
+    }
+    
+    .no-notifications {
+      text-align: center;
+      padding: 40px 20px;
+      color: var(--subtle);
+    }
+    .no-notifications i {
+      font-size: 3rem;
+      margin-bottom: 15px;
+      color: var(--border);
+    }
+    
+    /* Leave Application Popup */
+    .leave-popup {
+      width: 800px;
+      max-height: 90vh;
+    }
+    
+    .leave-form {
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+    
+    .form-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 20px;
+    }
+    
+    .form-group {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    
+    .form-label {
+      font-weight: 600;
+      color: var(--label);
+      font-size: 0.95rem;
+    }
+    
+    .form-input, .form-select, .form-textarea {
+      padding: 12px 15px;
+      border: 1.5px solid var(--border);
+      border-radius: 8px;
+      font-size: 0.95rem;
+      background: #fafdff;
+      color: var(--input);
+      transition: border 0.15s;
+    }
+    .form-input:focus, .form-select:focus, .form-textarea:focus {
+      outline: none;
+      border-color: var(--accent);
+    }
+    
+    .form-textarea {
+      resize: vertical;
+      min-height: 120px;
+      font-family: inherit;
+    }
+    
+    .leave-type-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 12px;
+    }
+    
+    .leave-type-option {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 12px;
+      border: 2px solid var(--border);
+      border-radius: 8px;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+    .leave-type-option:hover {
+      border-color: var(--accent);
+      background: var(--accent-light);
+    }
+    .leave-type-option.selected {
+      border-color: var(--accent);
+      background: var(--accent-light);
+    }
+    
+    .leave-type-option input[type="radio"] {
+      margin: 0;
+    }
+    
+    .popup-actions {
+      display: flex;
+      gap: 12px;
+      justify-content: flex-end;
+      margin-top: 20px;
+      padding-top: 20px;
+      border-top: 1px solid var(--border);
+    }
+    
+    .btn-primary {
+      background: var(--accent);
+      color: #fff;
+      border: none;
+      padding: 12px 24px;
+      border-radius: 8px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.15s;
+    }
+    .btn-primary:hover {
+      background: #167e84;
+    }
+    
+    .btn-secondary {
+      background: #fff;
+      color: var(--accent);
+      border: 1.5px solid var(--accent);
+      padding: 12px 24px;
+      border-radius: 8px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.15s;
+    }
+    .btn-secondary:hover {
+      background: var(--accent-light);
+    }
+    
+    /* Success/Error Message Popup */
+    .message-popup {
+      width: 400px;
+      text-align: center;
+    }
+    
+    .message-icon {
+      width: 60px;
+      height: 60px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.8rem;
+      margin: 0 auto 20px auto;
+    }
+    .message-icon.success { background: var(--success); color: #fff; }
+    .message-icon.error { background: var(--danger); color: #fff; }
+    .message-icon.info { background: var(--info); color: #fff; }
+    
+    .message-title {
+      font-size: 1.2rem;
+      font-weight: 700;
+      color: var(--label);
+      margin-bottom: 10px;
+    }
+    
+    .message-desc {
+      color: var(--subtle);
+      font-size: 0.95rem;
+      line-height: 1.4;
+      margin-bottom: 20px;
+    }
+    
+    /* Leave Letter Popup Styles */
+    .leave-letter-popup {
+      width: 900px;
+      max-height: 90vh;
+    }
+    
+    .leave-letter-content {
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 30px;
+      font-family: 'Times New Roman', serif;
+      line-height: 1.5;
+      color: #333;
+      max-height: 70vh;
+      overflow-y: auto;
+      font-size: 0.95rem;
+    }
+    
+    .letter-header {
+      text-align: center;
+      margin-bottom: 20px;
+      border-bottom: 2px solid #333;
+      padding-bottom: 15px;
+    }
+    
+    .school-name {
+      font-size: 1.6rem;
+      font-weight: bold;
+      color: var(--accent);
+      margin-bottom: 5px;
+    }
+    
+    .school-address {
+      font-size: 0.9rem;
+      color: #666;
+      margin-bottom: 8px;
+    }
+    
+    .letter-subject {
+      font-size: 1.1rem;
+      font-weight: bold;
+      text-align: center;
+      margin: 20px 0;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+    }
+    
+    .letter-date {
+      text-align: right;
+      margin-bottom: 20px;
+      font-size: 0.9rem;
+    }
+    
+    .letter-to {
+      margin-bottom: 15px;
+    }
+    
+    .letter-to-title {
+      font-weight: bold;
+      margin-bottom: 5px;
+    }
+    
+    .letter-body {
+      text-align: justify;
+      margin-bottom: 20px;
+      font-size: 1rem;
+    }
+    
+    .letter-body p {
+      margin-bottom: 8px;
+    }
+    
+    .letter-signature {
+      margin-top: 25px;
+      text-align: left;
+    }
+    
+    .signature-section {
+      text-align: left;
+    }
+    
+    .signature-line {
+      width: 200px;
+      border-top: 1px solid #333;
+      margin-top: 30px;
+      margin-bottom: 8px;
+    }
+    
+    .signature-name {
+      font-weight: bold;
+      margin-bottom: 3px;
+    }
+    
+    .signature-title {
+      font-size: 0.85rem;
+      color: #666;
+    }
+    
+    .letter-footer {
+      margin-top: 20px;
+      text-align: center;
+      font-size: 0.8rem;
+      color: #666;
+      border-top: 1px solid #eee;
+      padding-top: 15px;
+    }
+    
+    /* Print Styles */
+    @media print {
+      body * {
+        visibility: hidden;
+      }
+      .leave-letter-content, .leave-letter-content * {
+        visibility: visible;
+      }
+      .leave-letter-content {
+        position: absolute;
+        left: 0;
+        top: 0;
+        width: 100%;
+        height: 100%;
+        margin: 0;
+        padding: 40px;
+        border: none;
+        border-radius: 0;
+        overflow: visible;
+        page-break-after: avoid;
+        page-break-inside: avoid;
+        max-height: none;
+      }
+      .custom-popup-header,
+      .popup-actions {
+        display: none !important;
+      }
+      @page {
+        size: A4;
+        margin: 1in;
+      }
+      /* Prevent multiple pages */
+      html, body {
+        height: 100%;
+        overflow: hidden;
+      }
+    }
+    
+    /* Hamburger/Close icon */
+    .sidebar-hamburger {
+      display: none; position: fixed; top: 18px; left: 19px; z-index: 9999; font-size: 2.1rem; background: #fff;
+      color: var(--sidebar1); border: none; border-radius: 7px; padding: 6px 14px 7px 14px; box-shadow: 0 2px 12px #1d264010;
+      cursor: pointer; transition: background 0.18s, color 0.18s;
+    }
+    .sidebar-hamburger.menu-open { background: #e4f0fc; color: #217ee3; }
+    .sidebar-hamburger .fa-times { display: none; }
+    .sidebar-hamburger.menu-open .fa-bars { display: none; }
+    .sidebar-hamburger.menu-open .fa-times { display: inline; }
+    .sidebar-overlay { display: none; position: fixed; top: 0; left: 0; right: 0; bottom: 0;
+      background: rgba(30,40,60,0.18); z-index: 899; transition: opacity 0.2s;}
+    .sidebar-overlay.active { display: block; }
+
+    /* News Module Styles - Professional Newspaper/Magazine Format */
+    .news-root {
+      width: 100%;
+      max-width: 1400px;
+      margin: 0 auto;
+      background: var(--card);
+      border-radius: var(--radius);
+      padding: 0;
+      box-shadow: var(--shadow);
+      min-height: 80vh;
+      border: 1px solid var(--border);
+    }
+    
+    .news-title-bar {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 14px;
+      margin-bottom: 0;
+      padding: 20px;
+      background: var(--accent-light);
+      border-bottom: 3px solid var(--accent);
+      border-radius: var(--radius) var(--radius) 0 0;
+    }
+    
+    .news-title-bar i {
+      font-size: 2.5rem;
+      color: var(--accent);
+    }
+    
+    .news-title-bar .news-title {
+      font-size: 2.5rem;
+      color: #000;
+      font-weight: 700;
+      letter-spacing: 0.02em;
+      font-family: 'Times New Roman', serif;
+    }
+
+    /* Newspaper Header */
+    .newspaper-header {
+      background: var(--card);
+      padding: 20px;
+      border-bottom: 2px solid var(--border);
+      text-align: center;
+    }
+
+    .newspaper-masthead {
+      font-size: 3rem;
+      font-weight: 900;
+      color: #000;
+      font-family: 'Times New Roman', serif;
+      margin-bottom: 10px;
+      text-transform: uppercase;
+      letter-spacing: 2px;
+    }
+
+    .newspaper-subtitle {
+      font-size: 1.1rem;
+      color: var(--subtle);
+      font-style: italic;
+      margin-bottom: 15px;
+    }
+
+    .newspaper-date {
+      font-size: 1rem;
+      color: #000;
+      font-weight: 600;
+      border-top: 1px solid var(--border);
+      padding-top: 10px;
+    }
+
+    /* Weekly Tabs - Magazine Style */
+    .news-tabs {
+      display: flex;
+      gap: 0;
+      margin-bottom: 0;
+      background: var(--card);
+      border-radius: 0;
+      padding: 0;
+      border: none;
+      border-bottom: 2px solid var(--border);
+    }
+
+    .news-tab {
+      flex: 1;
+      padding: 15px 20px;
+      background: var(--bg);
+      border: none;
+      border-radius: 0;
+      color: #000;
+      font-size: 1rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      border-right: 1px solid var(--border);
+      font-family: 'Times New Roman', serif;
+    }
+
+    .news-tab:last-child {
+      border-right: none;
+    }
+
+    .news-tab.active {
+      background: var(--accent);
+      color: #fff;
+    }
+
+    .news-tab:hover:not(.active) {
+      background: var(--accent-light);
+      color: #000;
+    }
+
+    /* Category Filters - Magazine Style */
+    .news-filters {
+      display: flex;
+      gap: 0;
+      margin-bottom: 0;
+      flex-wrap: wrap;
+      background: var(--card);
+      border-bottom: 2px solid var(--border);
+      padding: 10px 20px;
+    }
+
+    .news-filter {
+      padding: 8px 16px;
+      background: transparent;
+      border: none;
+      border-radius: 0;
+      color: #000;
+      font-size: 0.9rem;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.2s;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      border-right: 1px solid var(--border);
+      font-family: 'Times New Roman', serif;
+    }
+
+    .news-filter:last-child {
+      border-right: none;
+    }
+
+    .news-filter.active {
+      background: var(--accent);
+      color: #fff;
+      border-color: var(--accent);
+    }
+
+    .news-filter:hover:not(.active) {
+      background: var(--accent-light);
+      color: #000;
+    }
+
+    /* Newspaper Layout */
+    .newspaper-layout {
+      display: grid;
+      grid-template-columns: 2fr 1fr;
+      gap: 0;
+      background: var(--bg);
+      min-height: 600px;
+    }
+
+    .main-content-area {
+      padding: 30px;
+      border-right: 2px solid var(--border);
+      background: var(--card);
+    }
+
+    .sidebar-content-area {
+      padding: 30px;
+      background: var(--accent-light);
+    }
+
+    /* News Grid - Newspaper Columns */
+    .news-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 30px;
+      margin-bottom: 30px;
+    }
+
+    .news-card {
+      background: transparent;
+      border-radius: 0;
+      padding: 0;
+      border: none;
+      cursor: pointer;
+      transition: all 0.3s;
+      position: relative;
+      overflow: hidden;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 25px;
+      margin-bottom: 25px;
+    }
+
+    .news-card:last-child {
+      border-bottom: none;
+      margin-bottom: 0;
+    }
+
+    .news-card:hover {
+      box-shadow: none;
+      transform: none;
+    }
+
+    .news-card::before {
+      display: none;
+    }
+
+    .news-card-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 15px;
+    }
+
+    .news-actions {
+      display: flex;
+      gap: 10px;
+    }
+
+    .archive-btn {
+      background: transparent;
+      border: 2px solid var(--accent);
+      color: var(--accent);
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      font-size: 0.8rem;
+    }
+
+    .archive-btn:hover {
+      background: var(--accent);
+      color: #fff;
+      transform: scale(1.1);
+    }
+
+    .archive-btn.archived {
+      background: var(--accent);
+      color: #fff;
+    }
+
+    .archive-btn.archived:hover {
+      background: var(--warning);
+      transform: scale(1.1);
+    }
+
+    .news-category {
+      padding: 4px 12px;
+      border-radius: 0;
+      font-size: 0.75rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      border: 2px solid;
+      font-family: 'Times New Roman', serif;
+    }
+
+    .news-category.national { 
+      background: transparent; 
+      color: var(--info); 
+      border-color: var(--info);
+    }
+    .news-category.international { 
+      background: transparent; 
+      color: var(--warning); 
+      border-color: var(--warning);
+    }
+    .news-category.gk { 
+      background: transparent; 
+      color: var(--success); 
+      border-color: var(--success);
+    }
+    .news-category.tech { 
+      background: transparent; 
+      color: var(--danger); 
+      border-color: var(--danger);
+    }
+    .news-category.environment { 
+      background: transparent; 
+      color: var(--accent); 
+      border-color: var(--accent);
+    }
+
+    .news-date {
+      font-size: 0.8rem;
+      color: var(--subtle);
+      font-style: italic;
+      font-family: 'Times New Roman', serif;
+    }
+
+    .news-headline {
+      font-size: 1.8rem;
+      font-weight: 700;
+      color: #000;
+      margin-bottom: 15px;
+      line-height: 1.3;
+      font-family: 'Times New Roman', serif;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    .news-summary {
+      font-size: 1rem;
+      color: var(--input);
+      line-height: 1.6;
+      margin-bottom: 20px;
+      font-family: 'Georgia', serif;
+      text-align: justify;
+    }
+
+    .news-read-more {
+      color: var(--accent);
+      font-size: 0.9rem;
+      font-weight: 600;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: all 0.2s;
+      font-family: 'Times New Roman', serif;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+    }
+
+    .news-read-more:hover {
+      gap: 10px;
+    }
+
+    /* Featured News Section */
+    .featured-news {
+      margin-bottom: 40px;
+    }
+
+    .featured-news .news-headline {
+      font-size: 2.5rem;
+      border-bottom: 3px solid var(--accent);
+      padding-bottom: 15px;
+      margin-bottom: 20px;
+    }
+
+    .featured-news .news-summary {
+      font-size: 1.1rem;
+      font-weight: 500;
+    }
+
+    /* Sidebar News */
+    .sidebar-news {
+      margin-bottom: 30px;
+    }
+
+    .sidebar-news .news-headline {
+      font-size: 1.3rem;
+      border-bottom: 2px solid var(--border);
+      padding-bottom: 10px;
+      margin-bottom: 15px;
+    }
+
+    .sidebar-news .news-summary {
+      font-size: 0.9rem;
+    }
+
+    /* Section Headers */
+    .section-header {
+      font-size: 1.5rem;
+      font-weight: 700;
+      color: #000;
+      margin-bottom: 20px;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      border-bottom: 2px solid var(--accent);
+      padding-bottom: 10px;
+      font-family: 'Times New Roman', serif;
+    }
+
+    /* Quiz Section - Magazine Style */
+    .quiz-section {
+      background: var(--card);
+      border-radius: var(--radius);
+      padding: 25px;
+      border: 2px solid var(--border);
+      margin-top: 30px;
+    }
+
+    .quiz-header {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 20px;
+    }
+
+    .quiz-header i {
+      font-size: 1.5rem;
+      color: var(--accent);
+    }
+
+    .quiz-title {
+      font-size: 1.3rem;
+      font-weight: 700;
+      color: #000;
+      font-family: 'Times New Roman', serif;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+    }
+
+    .quiz-question {
+      background: var(--bg);
+      border-radius: var(--radius);
+      padding: 20px;
+      margin-bottom: 16px;
+      border: 1px solid var(--border);
+    }
+
+    .quiz-question-text {
+      font-size: 1rem;
+      color: #000;
+      margin-bottom: 16px;
+      font-weight: 600;
+      font-family: 'Georgia', serif;
+    }
+
+    .quiz-options {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .quiz-option {
+      padding: 12px 16px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      color: var(--input);
+      cursor: pointer;
+      transition: all 0.2s;
+      font-size: 0.9rem;
+      font-family: 'Georgia', serif;
+    }
+
+    .quiz-option:hover {
+      background: var(--accent-light);
+      border-color: var(--accent);
+    }
+
+    .quiz-option.selected {
+      background: var(--accent);
+      color: #fff;
+      border-color: var(--accent);
+    }
+
+    .quiz-submit {
+      background: var(--accent);
+      color: #fff;
+      border: none;
+      border-radius: var(--radius);
+      padding: 12px 24px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s;
+      margin-top: 16px;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      font-family: 'Times New Roman', serif;
+    }
+
+    .quiz-submit:hover {
+      opacity: 0.9;
+      transform: translateY(-1px);
+    }
+
+    /* Quiz Result Styles */
+    .quiz-result {
+      text-align: center;
+      padding: 20px;
+    }
+
+    .quiz-result-icon {
+      font-size: 3rem;
+      margin-bottom: 15px;
+    }
+
+    .quiz-result.correct .quiz-result-icon {
+      color: var(--success);
+    }
+
+    .quiz-result.incorrect .quiz-result-icon {
+      color: var(--danger);
+    }
+
+    .quiz-result-text {
+      font-size: 1.5rem;
+      font-weight: 700;
+      margin-bottom: 15px;
+      color: #000;
+    }
+
+    .quiz-explanation {
+      font-size: 1rem;
+      color: var(--input);
+      margin-bottom: 20px;
+      line-height: 1.5;
+    }
+
+    /* News Modal */
+    .news-modal {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(0, 0, 0, 0.95);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 10000;
+      opacity: 0;
+      visibility: hidden;
+      transition: all 0.3s ease;
+    }
+
+    .news-modal.active {
+      opacity: 1;
+      visibility: visible;
+    }
+
+    .news-modal-content {
+      background: var(--card);
+      max-width: 1200px;
+      width: 95%;
+      max-height: 90vh;
+      overflow-y: auto;
+      position: relative;
+      border: 2px solid var(--border);
+      box-shadow: 0 20px 40px rgba(0, 0, 0, 0.3);
+      border-radius: var(--radius);
+    }
+
+    .news-modal-close {
+      position: absolute;
+      top: 20px;
+      right: 20px;
+      background: var(--accent);
+      border: none;
+      color: #fff;
+      font-size: 1.2rem;
+      cursor: pointer;
+      transition: all 0.2s;
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 10;
+    }
+
+    .news-modal-close:hover {
+      background: var(--warning);
+      transform: scale(1.1);
+    }
+
+    /* Newspaper Article Layout */
+    .newspaper-article {
+      background: var(--card);
+      min-height: 100%;
+    }
+
+    .article-header {
+      background: var(--accent-light);
+      padding: 40px 50px 30px 50px;
+      border-bottom: 3px solid var(--accent);
+      text-align: center;
+    }
+
+    .article-masthead {
+      font-size: 2.5rem;
+      font-weight: 900;
+      color: #000;
+      font-family: 'Times New Roman', serif;
+      margin-bottom: 10px;
+      text-transform: uppercase;
+      letter-spacing: 2px;
+    }
+
+    .article-subtitle {
+      font-size: 1.1rem;
+      color: var(--subtle);
+      font-style: italic;
+      margin-bottom: 15px;
+    }
+
+    .article-date {
+      font-size: 1rem;
+      color: #000;
+      font-weight: 600;
+      border-top: 1px solid var(--border);
+      padding-top: 15px;
+    }
+
+    .article-title {
+      font-size: 3rem;
+      font-weight: 900;
+      color: #000;
+      margin: 30px 0 20px 0;
+      line-height: 1.2;
+      font-family: 'Times New Roman', serif;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      text-align: center;
+    }
+
+    .article-meta {
+      background: var(--card);
+      padding: 20px 50px;
+      border-bottom: 2px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 20px;
+    }
+
+    .article-category {
+      padding: 8px 16px;
+      border: 2px solid;
+      font-size: 0.9rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      font-family: 'Times New Roman', serif;
+    }
+
+    .article-category.national { 
+      background: transparent; 
+      color: var(--info); 
+      border-color: var(--info);
+    }
+    .article-category.international { 
+      background: transparent; 
+      color: var(--warning); 
+      border-color: var(--warning);
+    }
+    .article-category.gk { 
+      background: transparent; 
+      color: var(--success); 
+      border-color: var(--success);
+    }
+    .article-category.tech { 
+      background: transparent; 
+      color: var(--danger); 
+      border-color: var(--danger);
+    }
+    .article-category.environment { 
+      background: transparent; 
+      color: var(--accent); 
+      border-color: var(--accent);
+    }
+
+    .article-info {
+      display: flex;
+      gap: 30px;
+      font-size: 0.9rem;
+      color: var(--subtle);
+      font-family: 'Times New Roman', serif;
+    }
+
+    .article-info span {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .article-content {
+      padding: 40px 50px;
+      display: grid;
+      grid-template-columns: 2fr 1fr;
+      gap: 40px;
+      min-height: 500px;
+    }
+
+    .article-main {
+      border-right: 2px solid var(--border);
+      padding-right: 40px;
+    }
+
+    .article-sidebar {
+      background: var(--accent-light);
+      padding: 30px;
+      border-radius: var(--radius);
+    }
+
+    .article-body {
+      font-size: 1.1rem;
+      color: var(--input);
+      line-height: 1.8;
+      font-family: 'Georgia', serif;
+      text-align: justify;
+      text-indent: 2em;
+    }
+
+    .article-body p {
+      margin-bottom: 1.5em;
+    }
+
+    .article-body p:first-child {
+      font-weight: 600;
+      font-size: 1.2rem;
+      text-indent: 0;
+      margin-bottom: 2em;
+      color: #000;
+      border-bottom: 2px solid var(--accent);
+      padding-bottom: 15px;
+    }
+
+    .article-sidebar-section {
+      margin-bottom: 30px;
+    }
+
+    .article-sidebar-title {
+      font-size: 1.2rem;
+      font-weight: 700;
+      color: #000;
+      margin-bottom: 15px;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      font-family: 'Times New Roman', serif;
+    }
+
+    .article-sidebar-content {
+      font-size: 0.9rem;
+      color: var(--input);
+      line-height: 1.6;
+      font-family: 'Georgia', serif;
+    }
+
+    /* Archive Search */
+    .archive-search {
+      background: var(--card);
+      padding: 20px;
+      border-bottom: 2px solid var(--border);
+    }
+
+    .search-container {
+      display: flex;
+      gap: 10px;
+      margin-bottom: 15px;
+    }
+
+    .search-input {
+      flex: 1;
+      padding: 12px 16px;
+      border: 2px solid var(--border);
+      border-radius: var(--radius);
+      font-size: 0.95rem;
+      background: var(--bg);
+      color: var(--input);
+      transition: border 0.2s;
+    }
+
+    .search-input:focus {
+      outline: none;
+      border-color: var(--accent);
+    }
+
+    .search-btn {
+      background: var(--accent);
+      color: #fff;
+      border: none;
+      border-radius: var(--radius);
+      padding: 12px 20px;
+      cursor: pointer;
+      transition: all 0.2s;
+      font-size: 0.95rem;
+    }
+
+    .search-btn:hover {
+      background: var(--warning);
+      transform: translateY(-1px);
+    }
+
+    .archive-stats {
+      font-size: 0.9rem;
+      color: var(--subtle);
+    }
+
+    .stats-text {
+      font-weight: 500;
+    }
+
+    /* Responsive Design */
+    @media (max-width: 1150px) {
+      .sidebar { left: -260px; position: fixed; width: var(--sidebar-width); max-width: var(--sidebar-width); z-index: 910; transition: left 0.25s;}
+      .sidebar.menu-open { left: 0;}
+      .main-content { margin-left: 0; width: 100vw;}
+      .sidebar-hamburger { display: block;}
+      .sidebar-overlay { display: none;}
+      .sidebar-overlay.active { display: block;}
+      .news-root { padding: 15px; }
+      .newspaper-layout { grid-template-columns: 1fr; }
+    }
+    
+    @media (max-width: 768px) {
+      .news-root { padding: 10px; }
+      .newspaper-header { padding: 15px; }
+      .newspaper-masthead { font-size: 2rem; }
+      .news-tabs { flex-direction: column; }
+      .news-tab { border-right: none; border-bottom: 1px solid var(--border); }
+      .news-filters { flex-direction: column; }
+      .news-filter { border-right: none; border-bottom: 1px solid var(--border); }
+      .main-content-area { padding: 20px; border-right: none; border-bottom: 2px solid var(--border); }
+      .sidebar-content-area { padding: 20px; }
+      .news-headline { font-size: 1.4rem; }
+      .featured-news .news-headline { font-size: 1.8rem; }
+      .article-content { grid-template-columns: 1fr; gap: 20px; }
+      .article-main { border-right: none; padding-right: 0; }
+      
+      .top-bar { padding: 20px 16px 15px 16px; }
+      .profile-info { display: none; }
+      .profile-avatar { width: 35px; height: 35px; font-size: 1rem; }
+      .top-bar-right { gap: 12px; }
+    }
+    
+    @media (max-width: 480px) {
+      .news-root { padding: 8px; }
+      .newspaper-header { padding: 12px; }
+      .newspaper-masthead { font-size: 1.5rem; }
+      .news-title-bar .news-title { font-size: 1.8rem; }
+      .main-content-area { padding: 15px; }
+      .sidebar-content-area { padding: 15px; }
+      .news-headline { font-size: 1.2rem; }
+      .featured-news .news-headline { font-size: 1.5rem; }
+      .news-summary { font-size: 0.9rem; }
+      .article-header { padding: 20px 25px; }
+      .article-title { font-size: 2rem; }
+      .article-content { padding: 20px 25px; }
+      .article-body { font-size: 1rem; }
+      
+      .top-bar { padding: 15px 12px 12px 12px; }
+      .top-bar-left { font-size: 1.1rem; }
+      .profile-avatar { width: 32px; height: 32px; font-size: 0.9rem; }
+      .notification-icon { font-size: 1rem; padding: 6px; }
+      .top-bar-right { gap: 8px; }
+      
+      /* Mobile popup adjustments */
+      .custom-popup { margin: 20px; max-width: calc(100vw - 40px); }
+      .news-modal-content { width: 98%; margin: 10px; }
+      .article-header { padding: 15px 20px; }
+      .article-title { font-size: 1.5rem; }
+      .article-content { padding: 15px 20px; }
+      .article-body { font-size: 0.9rem; }
+    }
+
+    /* Animations */
+    @keyframes fadeInUp {
+      from {
+        opacity: 0;
+        transform: translateY(20px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+    
+    .dashboard-card {
+      animation: fadeInUp 0.6s ease-out;
+    }
+    
+    .dashboard-card:nth-child(1) { animation-delay: 0.1s; }
+    .dashboard-card:nth-child(2) { animation-delay: 0.2s; }
+    .dashboard-card:nth-child(3) { animation-delay: 0.3s; }
+    .dashboard-card:nth-child(4) { animation-delay: 0.4s; }
+    .dashboard-card:nth-child(5) { animation-delay: 0.5s; }
+    .dashboard-card:nth-child(6) { animation-delay: 0.6s; }
+  </style>
+</head>
+<body>
+  <button class="sidebar-hamburger" id="menuToggle" aria-label="Toggle Menu">
+    <i class="fas fa-bars"></i>
+    <i class="fas fa-times"></i>
+  </button>
+  <div class="sidebar-overlay" id="sidebarOverlay"></div>
+  <div class="app-flex">
+    <div class="sidebar" id="sidebar">
+      <div>
+        <div class="brand">
+          <img src="./BC360-logo.jpg"/>
+          Teacher Panel
+        </div>
+        <hr>
+        <ul>
+          <li><a href="./home.html"><i class="fas fa-home"></i> Home</a></li>
+          <li><a href="./student_school.html"><i class="fas fa-people-group"></i> Add Students</a></li>
+          <li><a href="./attendance.html"><i class="fas fa-calendar-check"></i> Attendance</a></li>
+          <li><a href="./attendance_retrival.html"><i class="fas fa-chart-line"></i> Attendance Reports</a></li>
+          <li><a href="./lesson-planner.html"><i class="fas fa-book-open"></i> Lesson Planner</a></li>
+          <li><a href="./Assignment_management.html"><i class="fas fa-book-open"></i> Assignment Management</a></li>
+          <li><a href="./online_text.html"><i class="fas fa-file-alt"></i> Online Text</a></li>
+          <li><a href="./marks_entry.html"><i class="fas fa-graduation-cap"></i> Marks Entry</a></li>
+          <li><a href="./student_dashboard.html"><i class="fas fa-chart-bar"></i> Performance Dashboard</a></li>
+          <li><a href="./content_sharing.html"><i class="fas fa-share-nodes"></i> Content Sharing</a></li>
+          <li><a href="./image_upload.html"><i class="fas fa-cloud-upload-alt"></i> Upload Images</a></li>
+          <li><a href="./display_image.html"><i class="fas fa-images"></i> Gallery</a></li>
+          <li><a href="./respond_parent.html"><i class="fas fa-comments"></i> Parent Communication</a></li>
+          <li><a href="./student_analystics.html" ><i class="fas fa-chart-line"></i> Student Analytics</a></li>
+          <li><a href="./announcement.html"><i class="fas fa-bullhorn"></i> Announcement</a></li>
+          <li><a href="./news.html" class="active"><i class="fas fa-newspaper"></i> News</a></li>
+          <li><a href="./changePassword.html"><i class="fas fa-key"></i> Change Password</a></li>
+        </ul>
+      </div>
+      <div class="logout">
+        <a href="#"><i class="fas fa-right-from-bracket"></i> Logout</a>
+      </div>
+    </div>
+    <div class="main-content" id="mainContent">
+      <div class="top-bar">
+        <div class="top-bar-left">
+          <i class="fas fa-home"></i>
+          Teacher Dashboard
+        </div>
+        <div class="top-bar-right">
+        </div>
+      </div>
+      <div class="news-root">
+        <!-- Newspaper Header -->
+        <div class="newspaper-header">
+          <div class="newspaper-masthead">BC360 TIMES</div>
+          <div class="newspaper-subtitle">Your Daily Source of Knowledge & Current Affairs</div>
+          <div class="newspaper-date" id="currentDate">Loading...</div>
+        </div>
+
+        <!-- Weekly Tabs -->
+        <div class="news-tabs">
+          <button class="news-tab active" data-tab="this-week">
+            <i class="fas fa-calendar-week"></i>
+            This Week
+          </button>
+          <button class="news-tab" data-tab="last-week">
+            <i class="fas fa-calendar-alt"></i>
+            Last Week
+          </button>
+          <button class="news-tab" data-tab="archive">
+            <i class="fas fa-archive"></i>
+            Archive
+          </button>
+        </div>
+
+        <!-- Category Filters -->
+        <div class="news-filters">
+          <button class="news-filter active" data-category="all">
+            <i class="fas fa-th-large"></i>
+            All Sections
+          </button>
+          <button class="news-filter" data-category="national">
+            <i class="fas fa-flag"></i>
+            National
+          </button>
+          <button class="news-filter" data-category="international">
+            <i class="fas fa-globe"></i>
+            International
+          </button>
+          <button class="news-filter" data-category="gk">
+            <i class="fas fa-brain"></i>
+            GK Corner
+          </button>
+          <button class="news-filter" data-category="tech">
+            <i class="fas fa-microchip"></i>
+            Technology
+          </button>
+          <button class="news-filter" data-category="environment">
+            <i class="fas fa-leaf"></i>
+            Environment
+          </button>
+        </div>
+
+        <!-- Archive Search (only visible in archive tab) -->
+        <div class="archive-search" id="archiveSearch" style="display: none;">
+          <div class="search-container">
+            <input type="text" id="searchInput" placeholder="Search archive articles..." class="search-input">
+            <button class="search-btn" onclick="searchArchive()">
+              <i class="fas fa-search"></i>
+            </button>
+          </div>
+          <div class="archive-stats" id="archiveStats">
+            <span class="stats-text">Showing all archive articles</span>
+          </div>
+        </div>
+
+        <!-- Newspaper Layout -->
+        <div class="newspaper-layout">
+          <!-- Main Content Area -->
+          <div class="main-content-area">
+            <!-- Featured News Section -->
+            <div class="featured-news" id="featuredNews">
+              <!-- Featured news will be populated by JavaScript -->
+            </div>
+
+            <!-- Regular News Grid -->
+            <div class="news-grid" id="newsGrid">
+              <!-- News articles will be populated by JavaScript -->
+            </div>
+          </div>
+
+          <!-- Sidebar Content Area -->
+          <div class="sidebar-content-area">
+            <!-- Sidebar News -->
+            <div class="sidebar-news" id="sidebarNews">
+              <!-- Sidebar news will be populated by JavaScript -->
+            </div>
+
+            <!-- Quiz Section -->
+            <div class="quiz-section" id="quizSection" style="display: none;">
+              <div class="quiz-header">
+                <i class="fas fa-trophy"></i>
+                <h3 class="quiz-title">Weekly Quiz</h3>
+              </div>
+              <div id="quizContent">
+                <!-- Quiz content will be populated by JavaScript -->
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Notification Popup -->
+  <div class="custom-popup-overlay" id="notificationPopup">
+    <div class="custom-popup notification-popup">
+      <div class="custom-popup-header">
+        <div class="custom-popup-title">
+          <i class="fas fa-bell"></i>
+          Notifications
+        </div>
+        <button class="custom-popup-close" onclick="closeNotificationPopup()">
+          <i class="fas fa-times"></i>
+        </button>
+      </div>
+      <div class="custom-popup-body">
+        <div class="notification-list" id="notificationList">
+          <!-- Notifications will be populated by JavaScript -->
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Leave Application Popup -->
+  <div class="custom-popup-overlay" id="leavePopup">
+    <div class="custom-popup leave-popup">
+      <div class="custom-popup-header">
+        <div class="custom-popup-title">
+          <i class="fas fa-file-alt"></i>
+          Apply for Leave
+        </div>
+        <button class="custom-popup-close" onclick="closeLeavePopup()">
+          <i class="fas fa-times"></i>
+        </button>
+      </div>
+      <div class="custom-popup-body">
+        <form class="leave-form" id="leaveForm">
+          <div class="form-row">
+            <div class="form-group">
+              <label class="form-label">Teacher Name *</label>
+              <input type="text" class="form-input" id="teacherName" value="Sarah Johnson" required>
+            </div>
+            <div class="form-group">
+              <label class="form-label">To Whom *</label>
+              <input type="text" class="form-input" id="toWhom" value="The Principal" required>
+            </div>
+          </div>
+          
+          <div class="form-row">
+            <div class="form-group">
+              <label class="form-label">Department *</label>
+              <input type="text" class="form-input" id="department" value="Science Department" required>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Designation *</label>
+              <input type="text" class="form-input" id="designation" value="Senior Science Teacher" required>
+            </div>
+          </div>
+          
+          <div class="form-group">
+            <label class="form-label">Type of Leave *</label>
+            <div class="leave-type-grid">
+              <label class="leave-type-option" onclick="selectLeaveType('casual')">
+                <input type="radio" name="leaveType" value="casual">
+                <i class="fas fa-calendar-day"></i>
+                Casual Leave
+              </label>
+              <label class="leave-type-option" onclick="selectLeaveType('sick')">
+                <input type="radio" name="leaveType" value="sick">
+                <i class="fas fa-user-injured"></i>
+                Sick Leave
+              </label>
+              <label class="leave-type-option" onclick="selectLeaveType('earned')">
+                <input type="radio" name="leaveType" value="earned">
+                <i class="fas fa-gift"></i>
+                Earned Leave
+              </label>
+              <label class="leave-type-option" onclick="selectLeaveType('personal')">
+                <input type="radio" name="leaveType" value="personal">
+                <i class="fas fa-user"></i>
+                Personal Leave
+              </label>
+            </div>
+          </div>
+          
+          <div class="form-row">
+            <div class="form-group">
+              <label class="form-label">From Date *</label>
+              <input type="date" class="form-input" id="fromDate" required>
+            </div>
+            <div class="form-group">
+              <label class="form-label">To Date *</label>
+              <input type="date" class="form-input" id="toDate" required>
+            </div>
+          </div>
+          
+          <div class="form-row">
+            <div class="form-group">
+              <label class="form-label">Number of Days *</label>
+              <input type="number" class="form-input" id="numberOfDays" min="1" max="30" required>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Reason for Leave *</label>
+              <select class="form-select" id="leaveReason" required>
+                <option value="">Select Reason</option>
+                <option value="personal">Personal Work</option>
+                <option value="medical">Medical Emergency</option>
+                <option value="family">Family Function</option>
+                <option value="travel">Travel</option>
+                <option value="other">Other</option>
+              </select>
+            </div>
+          </div>
+          
+          <div class="form-group">
+            <label class="form-label">Detailed Reason *</label>
+            <textarea class="form-textarea" id="detailedReason" placeholder="Please provide detailed reason for your leave application..." required></textarea>
+          </div>
+          
+          <div class="form-group">
+            <label class="form-label">Contact During Leave</label>
+            <input type="tel" class="form-input" id="contactNumber" placeholder="Emergency contact number">
+          </div>
+          
+          <div class="popup-actions">
+            <button type="button" class="btn-secondary" onclick="closeLeavePopup()">
+              <i class="fas fa-times"></i>
+              Cancel
+            </button>
+            <button type="button" class="btn-secondary" onclick="viewLeaveLetter()">
+              <i class="fas fa-eye"></i>
+              View Letter
+            </button>
+            <button type="submit" class="btn-primary">
+              <i class="fas fa-paper-plane"></i>
+              Submit Application
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- Leave Letter Popup -->
+  <div class="custom-popup-overlay" id="leaveLetterPopup">
+    <div class="custom-popup leave-letter-popup">
+      <div class="custom-popup-header">
+        <div class="custom-popup-title">
+          <i class="fas fa-file-alt"></i>
+          Leave Application Letter
+        </div>
+        <div class="popup-actions" style="margin: 0; padding: 0; border: none;">
+          <button class="btn-secondary" onclick="printLeaveLetter()" style="margin-right: 8px;">
+            <i class="fas fa-print"></i>
+            Print
+          </button>
+          <button class="btn-primary" onclick="downloadLeaveLetter()">
+            <i class="fas fa-download"></i>
+            Download
+          </button>
+          <button class="custom-popup-close" onclick="closeLeaveLetterPopup()">
+            <i class="fas fa-times"></i>
+          </button>
+        </div>
+      </div>
+      <div class="custom-popup-body">
+        <div class="leave-letter-content" id="leaveLetterContent">
+          <!-- Leave letter content will be generated here -->
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- News Modal -->
+  <div class="news-modal" id="newsModal">
+    <div class="news-modal-content">
+      <button class="news-modal-close" id="modalClose">
+        <i class="fas fa-times"></i>
+      </button>
+      <div class="newspaper-article" id="newspaperArticle">
+        <!-- Newspaper article content will be populated by JavaScript -->
+      </div>
+    </div>
+  </div>
+
+  <!-- Message Popup -->
+  <div class="custom-popup-overlay" id="messagePopup">
+    <div class="custom-popup message-popup">
+      <div class="custom-popup-body">
+        <div class="message-icon" id="messageIcon">
+          <i class="fas fa-check"></i>
+        </div>
+        <div class="message-title" id="messageTitle">Success!</div>
+        <div class="message-desc" id="messageDesc">Operation completed successfully.</div>
+        <div class="popup-actions" style="justify-content: center;">
+          <button class="btn-primary" onclick="closeMessagePopup()">
+            <i class="fas fa-check"></i>
+            OK
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // Sidebar logic (keep as before)
+    const sidebar = document.getElementById('sidebar');
+    const menuToggle = document.getElementById('menuToggle');
+    const sidebarOverlay = document.getElementById('sidebarOverlay');
+    let menuOpen = false;
+    function openSidebar() {
+      menuOpen = true; sidebar.classList.add('menu-open');
+      menuToggle.classList.add('menu-open'); sidebarOverlay.classList.add('active');
+      document.body.classList.add('sidebar-open');
+    }
+    function closeSidebar() {
+      menuOpen = false; sidebar.classList.remove('menu-open');
+      menuToggle.classList.remove('menu-open'); sidebarOverlay.classList.remove('active');
+      document.body.classList.remove('sidebar-open');
+    }
+    menuToggle.addEventListener('click', function(e) {
+      e.stopPropagation(); (!menuOpen ? openSidebar() : closeSidebar());
+    });
+    sidebarOverlay.addEventListener('click', function() { closeSidebar(); });
+    window.addEventListener('resize', function() {
+      if (window.innerWidth > 1150 && menuOpen) closeSidebar();
+    });
+    sidebar.querySelectorAll('a').forEach(a => {
+      a.onclick = () => { if(window.innerWidth <= 1150) closeSidebar(); }
+    });
+
+    // News data for demonstration
+    const newsData = {
+      featured: {
+        id: 1,
+        category: 'national',
+        headline: 'India\'s Education System Undergoes Major Digital Transformation',
+        summary: 'The Indian government has announced a comprehensive digital transformation initiative for the education sector, aiming to modernize learning infrastructure and improve accessibility for students across the country.',
+        date: 'December 16, 2024',
+        content: `
+          <p>The Indian government has unveiled a groundbreaking digital transformation initiative for the education sector, marking a significant milestone in the country's journey towards modernizing its learning infrastructure.</p>
+          
+          <p>This comprehensive initiative, announced by the Ministry of Education, aims to bridge the digital divide and ensure equitable access to quality education for students across urban and rural areas. The program includes substantial investments in digital infrastructure, teacher training, and curriculum development.</p>
+          
+          <p>Key components of this transformation include the establishment of smart classrooms in over 50,000 schools, the development of a national digital learning platform, and the implementation of advanced assessment systems. The government has allocated ₹25,000 crores for this initiative over the next five years.</p>
+          
+          <p>Education experts have lauded this move, calling it a "game-changer" for India's education landscape. The initiative is expected to benefit over 25 million students and 1.5 million teachers across the country.</p>
+          
+          <p>The program also includes provisions for training teachers in digital pedagogy, developing localized content in regional languages, and creating a robust monitoring system to track progress and outcomes.</p>
+        `,
+        readTime: '5 min read',
+        author: 'Education Correspondent'
+      },
+      main: [
+        {
+          id: 2,
+          category: 'international',
+          headline: 'Global Summit on Educational Technology Concludes in Singapore',
+          summary: 'Leading educators and technologists from 45 countries gathered to discuss the future of education technology and its impact on learning outcomes.',
+          date: 'December 15, 2024',
+          content: `
+            <p>The 2024 Global Summit on Educational Technology, held in Singapore, brought together over 500 leading educators, technologists, and policymakers from 45 countries to discuss the future of education technology.</p>
+            
+            <p>The three-day summit focused on emerging trends in educational technology, including artificial intelligence in education, virtual reality learning environments, and personalized learning systems. Keynote speakers included renowned education experts and technology innovators.</p>
+            
+            <p>One of the major outcomes of the summit was the establishment of a global consortium for educational technology standards, aimed at ensuring quality and interoperability across different platforms and systems.</p>
+            
+            <p>The summit also highlighted the importance of addressing digital equity and ensuring that technological advancements benefit all students, regardless of their socioeconomic background.</p>
+          `,
+          readTime: '4 min read',
+          author: 'International Desk'
+        },
+        {
+          id: 3,
+          category: 'tech',
+          headline: 'AI-Powered Learning Platforms Show Promising Results in Student Engagement',
+          summary: 'Recent studies indicate that AI-driven educational platforms have increased student engagement by 40% and improved learning outcomes significantly.',
+          date: 'December 14, 2024',
+          content: `
+            <p>Recent research conducted by leading educational institutions has shown that AI-powered learning platforms are delivering impressive results in terms of student engagement and academic performance.</p>
+            
+            <p>The study, which involved over 10,000 students across 200 schools, found that AI-driven platforms increased student engagement by an average of 40% compared to traditional learning methods. The research also showed a 25% improvement in learning outcomes and a 30% reduction in dropout rates.</p>
+            
+            <p>These platforms use advanced algorithms to personalize learning experiences, adapt to individual student needs, and provide real-time feedback. They also incorporate gamification elements that make learning more interactive and enjoyable.</p>
+            
+            <p>Educational technology experts believe that these findings could revolutionize how we approach teaching and learning in the digital age.</p>
+          `,
+          readTime: '3 min read',
+          author: 'Tech Reporter'
+        },
+        {
+          id: 4,
+          category: 'gk',
+          headline: 'Understanding Climate Change: A Comprehensive Guide for Students',
+          summary: 'This week\'s GK Corner explores the science behind climate change, its global impact, and what students can do to make a difference.',
+          date: 'December 13, 2024',
+          content: `
+            <p>Climate change is one of the most pressing issues facing our planet today, and understanding its causes, effects, and solutions is crucial for students of all ages.</p>
+            
+            <p>This comprehensive guide explains the greenhouse effect, the role of human activities in climate change, and the various impacts we're already seeing around the world. From rising sea levels to extreme weather events, the effects of climate change are becoming increasingly apparent.</p>
+            
+            <p>The guide also explores what students can do to make a difference, from simple daily actions like reducing energy consumption to larger initiatives like participating in environmental awareness campaigns.</p>
+            
+            <p>Understanding climate change is not just about science; it's about preparing for the future and taking responsibility for our planet's well-being.</p>
+          `,
+          readTime: '6 min read',
+          author: 'Science Editor'
+        },
+        {
+          id: 5,
+          category: 'environment',
+          headline: 'Schools Across India Adopt Green Initiatives for Sustainable Future',
+          summary: 'Educational institutions are leading the way in environmental conservation with innovative green initiatives and sustainability programs.',
+          date: 'December 12, 2024',
+          content: `
+            <p>Schools across India are taking significant steps towards environmental conservation by implementing innovative green initiatives and sustainability programs.</p>
+            
+            <p>These initiatives include solar power installations, rainwater harvesting systems, organic gardens, and comprehensive recycling programs. Many schools are also incorporating environmental education into their curriculum to raise awareness among students.</p>
+            
+            <p>The impact of these programs extends beyond the school premises, as students carry their environmental consciousness home and into their communities. This creates a ripple effect that contributes to broader environmental conservation efforts.</p>
+            
+            <p>These initiatives not only help protect the environment but also provide valuable learning opportunities for students to understand the importance of sustainability and their role in creating a better future.</p>
+          `,
+          readTime: '4 min read',
+          author: 'Environment Correspondent'
+        }
+      ],
+      sidebar: [
+        {
+          id: 6,
+          category: 'national',
+          headline: 'New Education Policy Implementation Progress Report',
+          summary: 'Latest updates on the implementation of the National Education Policy 2020 across different states.',
+          date: 'December 11, 2024'
+        },
+        {
+          id: 7,
+          category: 'tech',
+          headline: 'Virtual Reality in Classroom: A Teacher\'s Perspective',
+          summary: 'Experienced educators share their insights on integrating VR technology into traditional teaching methods.',
+          date: 'December 10, 2024'
+        },
+        {
+          id: 8,
+          category: 'international',
+          headline: 'Finland\'s Education Success: Lessons for India',
+          summary: 'Analyzing Finland\'s world-renowned education system and the lessons India can learn from it.',
+          date: 'December 9, 2024'
+        }
+      ]
+    };
+
+    const quizData = {
+      question: "Which of the following is NOT a key component of India's digital education transformation initiative?",
+      options: [
+        "Smart classrooms in 50,000 schools",
+        "National digital learning platform",
+        "Advanced assessment systems",
+        "Mandatory coding classes for all students"
+      ],
+      correct: 3,
+      explanation: "While the initiative includes smart classrooms, digital platforms, and assessment systems, mandatory coding classes are not part of the announced program."
+    };
+
+    // News rendering functions
+    function renderFeaturedNews() {
+      const featuredNews = document.getElementById('featuredNews');
+      const news = newsData.featured;
+      
+      featuredNews.innerHTML = `
+        <div class="news-card" onclick="openNewsModal(${news.id})">
+          <div class="news-card-header">
+            <div class="news-actions">
+              <button class="archive-btn" onclick="event.stopPropagation(); toggleArchive(${news.id})">
+                <i class="fas fa-bookmark"></i>
+              </button>
+            </div>
+            <div class="news-category ${news.category}">${getCategoryName(news.category)}</div>
+          </div>
+          <div class="news-date">${news.date}</div>
+          <div class="news-headline">${news.headline}</div>
+          <div class="news-summary">${news.summary}</div>
+          <a href="#" class="news-read-more" onclick="event.preventDefault(); openNewsModal(${news.id})">
+            Read Full Article <i class="fas fa-arrow-right"></i>
+          </a>
+        </div>
+      `;
+    }
+
+    function renderNewsGrid() {
+      const newsGrid = document.getElementById('newsGrid');
+      
+      newsGrid.innerHTML = newsData.main.map(news => `
+        <div class="news-card" onclick="openNewsModal(${news.id})">
+          <div class="news-card-header">
+            <div class="news-actions">
+              <button class="archive-btn" onclick="event.stopPropagation(); toggleArchive(${news.id})">
+                <i class="fas fa-bookmark"></i>
+              </button>
+            </div>
+            <div class="news-category ${news.category}">${getCategoryName(news.category)}</div>
+          </div>
+          <div class="news-date">${news.date}</div>
+          <div class="news-headline">${news.headline}</div>
+          <div class="news-summary">${news.summary}</div>
+          <a href="#" class="news-read-more" onclick="event.preventDefault(); openNewsModal(${news.id})">
+            Read Full Article <i class="fas fa-arrow-right"></i>
+          </a>
+        </div>
+      `).join('');
+    }
+
+    function renderSidebarNews() {
+      const sidebarNews = document.getElementById('sidebarNews');
+      
+      sidebarNews.innerHTML = `
+        <div class="section-header">Latest Updates</div>
+        ${newsData.sidebar.map(news => `
+          <div class="news-card" onclick="openNewsModal(${news.id})">
+            <div class="news-card-header">
+              <div class="news-category ${news.category}">${getCategoryName(news.category)}</div>
+            </div>
+            <div class="news-date">${news.date}</div>
+            <div class="news-headline">${news.headline}</div>
+            <div class="news-summary">${news.summary}</div>
+          </div>
+        `).join('')}
+      `;
+    }
+
+    function renderQuiz() {
+      const quizContent = document.getElementById('quizContent');
+      
+      quizContent.innerHTML = `
+        <div class="quiz-question">
+          <div class="quiz-question-text">${quizData.question}</div>
+          <div class="quiz-options">
+            ${quizData.options.map((option, index) => `
+              <div class="quiz-option" onclick="selectQuizOption(this, ${index})">
+                ${option}
+              </div>
+            `).join('')}
+          </div>
+          <button class="quiz-submit" onclick="submitQuiz()">
+            Submit Answer
+          </button>
+        </div>
+      `;
+    }
+
+    function getCategoryName(category) {
+      const categories = {
+        'national': 'National',
+        'international': 'International',
+        'gk': 'GK Corner',
+        'tech': 'Technology',
+        'environment': 'Environment'
+      };
+      return categories[category] || category;
+    }
+
+    function openNewsModal(newsId) {
+      const news = [...newsData.main, newsData.featured].find(n => n.id === newsId) || newsData.sidebar.find(n => n.id === newsId);
+      if (!news) return;
+
+      const modal = document.getElementById('newsModal');
+      const article = document.getElementById('newspaperArticle');
+      
+      article.innerHTML = `
+        <div class="article-header">
+          <div class="article-masthead">BC360 TIMES</div>
+          <div class="article-subtitle">Your Daily Source of Knowledge & Current Affairs</div>
+          <div class="article-date">${news.date}</div>
+        </div>
+        
+        <div class="article-title">${news.headline}</div>
+        
+        <div class="article-meta">
+          <div class="article-category ${news.category}">${getCategoryName(news.category)}</div>
+          <div class="article-info">
+            <span><i class="fas fa-user"></i> ${news.author || 'BC360 Staff'}</span>
+            <span><i class="fas fa-clock"></i> ${news.readTime || '3 min read'}</span>
+            <span><i class="fas fa-calendar"></i> ${news.date}</span>
+          </div>
+        </div>
+        
+        <div class="article-content">
+          <div class="article-main">
+            <div class="article-body">
+              ${news.content || `<p>${news.summary}</p><p>Full article content will be available soon.</p>`}
+            </div>
+          </div>
+          <div class="article-sidebar">
+            <div class="article-sidebar-section">
+              <div class="article-sidebar-title">Related Articles</div>
+              <div class="article-sidebar-content">
+                Check out our other articles in the ${getCategoryName(news.category)} section for more insights and updates.
+              </div>
+            </div>
+            <div class="article-sidebar-section">
+              <div class="article-sidebar-title">Stay Updated</div>
+              <div class="article-sidebar-content">
+                Subscribe to our newsletter to receive the latest news and updates directly in your inbox.
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+      
+      modal.classList.add('active');
+    }
+
+    function closeNewsModal() {
+      document.getElementById('newsModal').classList.remove('active');
+    }
+
+    function toggleArchive(newsId) {
+      const btn = event.target.closest('.archive-btn');
+      btn.classList.toggle('archived');
+      
+      if (btn.classList.contains('archived')) {
+        btn.innerHTML = '<i class="fas fa-check"></i>';
+        // Article archived silently
+      } else {
+        btn.innerHTML = '<i class="fas fa-bookmark"></i>';
+        // Article unarchived silently
+      }
+    }
+
+    function selectQuizOption(option, index) {
+      document.querySelectorAll('.quiz-option').forEach(opt => opt.classList.remove('selected'));
+      option.classList.add('selected');
+      selectedQuizAnswer = index;
+    }
+
+    function submitQuiz() {
+      const selectedOption = document.querySelector('.quiz-option.selected');
+      if (!selectedOption) {
+        return; // Just return without popup
+      }
+
+      const selectedIndex = Array.from(document.querySelectorAll('.quiz-option')).indexOf(selectedOption);
+      const isCorrect = selectedIndex === quizData.correct;
+
+      // Show result directly in the quiz area without popup
+      showQuizResult(isCorrect);
+    }
+
+    // Tab and filter functionality
+    function switchTab(tabName) {
+      document.querySelectorAll('.news-tab').forEach(tab => tab.classList.remove('active'));
+      document.querySelector(`[data-tab="${tabName}"]`).classList.add('active');
+      
+      if (tabName === 'archive') {
+        document.getElementById('archiveSearch').style.display = 'block';
+        document.getElementById('quizSection').style.display = 'block';
+      } else {
+        document.getElementById('archiveSearch').style.display = 'none';
+        document.getElementById('quizSection').style.display = 'none';
+      }
+    }
+
+    function filterByCategory(category) {
+      document.querySelectorAll('.news-filter').forEach(filter => filter.classList.remove('active'));
+      document.querySelector(`[data-category="${category}"]`).classList.add('active');
+      
+      // Filter the news content based on category
+      filterNewsContent(category);
+    }
+
+    function searchArchive() {
+      const searchTerm = document.getElementById('searchInput').value;
+      if (searchTerm.trim()) {
+        // Perform search without popup
+        performSearch(searchTerm);
+      } else {
+        // Just clear results without popup
+        clearSearchResults();
+      }
+    }
+
+    // Set current date
+    function setCurrentDate() {
+      const currentDate = new Date().toLocaleDateString('en-US', {
+        weekday: 'long',
+        year: 'numeric',
+        month: 'long',
+        day: 'numeric'
+      });
+      document.getElementById('currentDate').textContent = currentDate;
+    }
+
+    // Filter news content based on category
+    function filterNewsContent(category) {
+      const newsGrid = document.getElementById('newsGrid');
+      const featuredNews = document.getElementById('featuredNews');
+      
+      if (category === 'all') {
+        // Show all news
+        renderFeaturedNews();
+        renderNewsGrid();
+      } else {
+        // Filter by category
+        const filteredMain = newsData.main.filter(news => news.category === category);
+        const filteredFeatured = newsData.featured.category === category ? newsData.featured : null;
+        
+        // Update featured news
+        if (filteredFeatured) {
+          featuredNews.innerHTML = `
+            <div class="news-card" onclick="openNewsModal(${filteredFeatured.id})">
+              <div class="news-card-header">
+                <div class="news-actions">
+                  <button class="archive-btn" onclick="event.stopPropagation(); toggleArchive(${filteredFeatured.id})">
+                    <i class="fas fa-bookmark"></i>
+                  </button>
+                </div>
+                <div class="news-category ${filteredFeatured.category}">${getCategoryName(filteredFeatured.category)}</div>
+              </div>
+              <div class="news-date">${filteredFeatured.date}</div>
+              <div class="news-headline">${filteredFeatured.headline}</div>
+              <div class="news-summary">${filteredFeatured.summary}</div>
+              <a href="#" class="news-read-more" onclick="event.preventDefault(); openNewsModal(${filteredFeatured.id})">
+                Read Full Article <i class="fas fa-arrow-right"></i>
+              </a>
+            </div>
+          `;
+        } else {
+          featuredNews.innerHTML = '';
+        }
+        
+        // Update main news grid
+        newsGrid.innerHTML = filteredMain.map(news => `
+          <div class="news-card" onclick="openNewsModal(${news.id})">
+            <div class="news-card-header">
+              <div class="news-actions">
+                <button class="archive-btn" onclick="event.stopPropagation(); toggleArchive(${news.id})">
+                  <i class="fas fa-bookmark"></i>
+                </button>
+              </div>
+              <div class="news-category ${news.category}">${getCategoryName(news.category)}</div>
+            </div>
+            <div class="news-date">${news.date}</div>
+            <div class="news-headline">${news.headline}</div>
+            <div class="news-summary">${news.summary}</div>
+            <a href="#" class="news-read-more" onclick="event.preventDefault(); openNewsModal(${news.id})">
+              Read Full Article <i class="fas fa-arrow-right"></i>
+            </a>
+          </div>
+        `).join('');
+      }
+    }
+
+    // Perform search functionality
+    function performSearch(searchTerm) {
+      // Update search stats
+      document.getElementById('archiveStats').innerHTML = `
+        <span class="stats-text">Searching for "${searchTerm}"...</span>
+      `;
+      
+      // In a real application, this would search through archived articles
+      // For now, just show a simple result
+      setTimeout(() => {
+        document.getElementById('archiveStats').innerHTML = `
+          <span class="stats-text">Found 3 results for "${searchTerm}"</span>
+        `;
+      }, 500);
+    }
+
+    // Clear search results
+    function clearSearchResults() {
+      document.getElementById('archiveStats').innerHTML = `
+        <span class="stats-text">Showing all archive articles</span>
+      `;
+    }
+
+    // Show quiz result without popup
+    function showQuizResult(isCorrect) {
+      const quizContent = document.getElementById('quizContent');
+      const resultClass = isCorrect ? 'correct' : 'incorrect';
+      const resultText = isCorrect ? 'Correct!' : 'Incorrect';
+      const resultIcon = isCorrect ? 'fa-check-circle' : 'fa-times-circle';
+      
+      quizContent.innerHTML = `
+        <div class="quiz-result ${resultClass}">
+          <div class="quiz-result-icon">
+            <i class="fas ${resultIcon}"></i>
+          </div>
+          <div class="quiz-result-text">${resultText}</div>
+          <div class="quiz-explanation">${quizData.explanation}</div>
+          <button class="quiz-submit" onclick="renderQuiz()">
+            Try Another Question
+          </button>
+        </div>
+      `;
+    }
+
+    // Profile dropdown functionality
+    function toggleProfileDropdown() {
+      const dropdown = document.getElementById('profileDropdown');
+      dropdown.classList.toggle('active');
+    }
+    
+    // Close dropdown when clicking outside
+    document.addEventListener('click', function(event) {
+      const profileSection = document.querySelector('.profile-section');
+      const dropdown = document.getElementById('profileDropdown');
+      
+      if (!profileSection.contains(event.target)) {
+        dropdown.classList.remove('active');
+      }
+    });
+    
+    // Logout function
+    function logout() {
+      showMessagePopup('info', 'Confirm Logout', 'Are you sure you want to logout?', function() {
+        window.location.href = '../index.html';
+      });
+    }
+    
+    // Popup Management Functions
+    function showMessagePopup(type, title, message, onConfirm) {
+      const popup = document.getElementById('messagePopup');
+      const icon = document.getElementById('messageIcon');
+      const titleEl = document.getElementById('messageTitle');
+      const desc = document.getElementById('messageDesc');
+      const okBtn = popup.querySelector('.btn-primary');
+      
+      // Set icon and colors based on type
+      icon.className = `message-icon ${type}`;
+      if (type === 'success') {
+        icon.innerHTML = '<i class="fas fa-check"></i>';
+      } else if (type === 'error') {
+        icon.innerHTML = '<i class="fas fa-times"></i>';
+      } else if (type === 'info') {
+        icon.innerHTML = '<i class="fas fa-info"></i>';
+      }
+      
+      titleEl.textContent = title;
+      desc.textContent = message;
+      
+      // Handle confirmation
+      if (onConfirm && type === 'info') {
+        okBtn.textContent = 'Yes, Logout';
+        okBtn.onclick = function() {
+          closeMessagePopup();
+          onConfirm();
+        };
+      } else {
+        okBtn.textContent = 'OK';
+        okBtn.onclick = closeMessagePopup;
+      }
+      
+      popup.classList.add('active');
+    }
+    
+    function closeMessagePopup() {
+      document.getElementById('messagePopup').classList.remove('active');
+    }
+    
+    // Notification Popup Functions
+    function openNotificationPopup() {
+      const popup = document.getElementById('notificationPopup');
+      renderNotifications();
+      popup.classList.add('active');
+    }
+    
+    function closeNotificationPopup() {
+      document.getElementById('notificationPopup').classList.remove('active');
+    }
+    
+    function renderNotifications() {
+      const notificationList = document.getElementById('notificationList');
+      const notifications = getNotifications();
+      
+      if (notifications.length === 0) {
+        notificationList.innerHTML = `
+          <div class="no-notifications">
+            <i class="fas fa-bell-slash"></i>
+            <div>No notifications</div>
+            <div style="font-size: 0.85rem; margin-top: 8px;">You're all caught up!</div>
+          </div>
+        `;
+      } else {
+        notificationList.innerHTML = notifications.map(notification => `
+          <div class="notification-item">
+            <div class="notification-icon-small ${notification.type}">
+              <i class="fas ${getNotificationIcon(notification.type)}"></i>
+            </div>
+            <div class="notification-content">
+              <div class="notification-title">${notification.title}</div>
+              <div class="notification-desc">${notification.message}</div>
+              <div class="notification-time">${notification.time}</div>
+            </div>
+          </div>
+        `).join('');
+      }
+    }
+    
+    function getNotifications() {
+      // Sample notifications - in real app, this would come from backend
+      return [
+        {
+          type: 'info',
+          title: 'Staff Meeting Reminder',
+          message: 'Staff meeting scheduled for tomorrow at 3 PM in the conference room.',
+          time: '2 hours ago'
+        },
+        {
+          type: 'warning',
+          title: 'Attendance Pending',
+          message: 'You have pending attendance for Class 8B Science period.',
+          time: '1 day ago'
+        },
+        {
+          type: 'success',
+          title: 'Leave Approved',
+          message: 'Your leave application for December 20-21 has been approved.',
+          time: '2 days ago'
+        }
+      ];
+    }
+    
+    function getNotificationIcon(type) {
+      switch(type) {
+        case 'info': return 'fa-info';
+        case 'warning': return 'fa-exclamation-triangle';
+        case 'success': return 'fa-check-circle';
+        case 'danger': return 'fa-times-circle';
+        default: return 'fa-bell';
+      }
+    }
+    
+    // Leave Application Functions
+    function applyLeave() {
+      const popup = document.getElementById('leavePopup');
+      popup.classList.add('active');
+      setDefaultDates();
+    }
+    
+    function closeLeavePopup() {
+      document.getElementById('leavePopup').classList.remove('active');
+      document.getElementById('leaveForm').reset();
+      clearLeaveTypeSelection();
+    }
+    
+    function selectLeaveType(type) {
+      // Remove previous selection
+      clearLeaveTypeSelection();
+      
+      // Add selection to clicked option
+      const option = document.querySelector(`input[value="${type}"]`).closest('.leave-type-option');
+      option.classList.add('selected');
+      option.querySelector('input').checked = true;
+    }
+    
+    function clearLeaveTypeSelection() {
+      document.querySelectorAll('.leave-type-option').forEach(option => {
+        option.classList.remove('selected');
+      });
+    }
+    
+    function setDefaultDates() {
+      const today = new Date();
+      const tomorrow = new Date(today);
+      tomorrow.setDate(tomorrow.getDate() + 1);
+      
+      document.getElementById('fromDate').value = tomorrow.toISOString().split('T')[0];
+      document.getElementById('toDate').value = tomorrow.toISOString().split('T')[0];
+      document.getElementById('numberOfDays').value = '1';
+    }
+    
+    // Calculate days between dates
+    document.getElementById('fromDate').addEventListener('change', calculateDays);
+    document.getElementById('toDate').addEventListener('change', calculateDays);
+    
+    function calculateDays() {
+      const fromDate = document.getElementById('fromDate').value;
+      const toDate = document.getElementById('toDate').value;
+      
+      if (fromDate && toDate) {
+        const from = new Date(fromDate);
+        const to = new Date(toDate);
+        const diffTime = Math.abs(to - from);
+        const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24)) + 1;
+        document.getElementById('numberOfDays').value = diffDays;
+      }
+    }
+    
+    // Handle leave form submission
+    document.getElementById('leaveForm').addEventListener('submit', function(e) {
+      e.preventDefault();
+      
+      const formData = new FormData(this);
+      const leaveData = {
+        teacherName: document.getElementById('teacherName').value,
+        toWhom: document.getElementById('toWhom').value,
+        department: document.getElementById('department').value,
+        designation: document.getElementById('designation').value,
+        leaveType: document.querySelector('input[name="leaveType"]:checked')?.value,
+        fromDate: document.getElementById('fromDate').value,
+        toDate: document.getElementById('toDate').value,
+        numberOfDays: document.getElementById('numberOfDays').value,
+        reason: document.getElementById('leaveReason').value,
+        detailedReason: document.getElementById('detailedReason').value,
+        contactNumber: document.getElementById('contactNumber').value
+      };
+      
+      // Validate required fields
+      if (!leaveData.leaveType) {
+        showMessagePopup('error', 'Validation Error', 'Please select a leave type.');
+        return;
+      }
+      
+      // Submit leave application (in real app, this would send to backend)
+      console.log('Leave Application:', leaveData);
+      
+      closeLeavePopup();
+      showMessagePopup('success', 'Application Submitted', 'Your leave application has been submitted successfully. You will receive a confirmation email shortly.');
+    });
+    
+    // Leave Letter Functions
+    function viewLeaveLetter() {
+      // Validate form before showing letter
+      const form = document.getElementById('leaveForm');
+      if (!form.checkValidity()) {
+        form.reportValidity();
+        showMessagePopup('error', 'Validation Error', 'Please fill all required fields before viewing the letter.');
+        return;
+      }
+      
+      generateLeaveLetter();
+      document.getElementById('leaveLetterPopup').classList.add('active');
+    }
+    
+    function closeLeaveLetterPopup() {
+      document.getElementById('leaveLetterPopup').classList.remove('active');
+    }
+    
+    function generateLeaveLetter() {
+      const formData = getLeaveFormData();
+      const letterContent = document.getElementById('leaveLetterContent');
+      
+      const today = new Date().toLocaleDateString('en-US', {
+        year: 'numeric',
+        month: 'long',
+        day: 'numeric'
+      });
+      
+      const fromDate = new Date(formData.fromDate).toLocaleDateString('en-US', {
+        year: 'numeric',
+        month: 'long',
+        day: 'numeric'
+      });
+      
+      const toDate = new Date(formData.toDate).toLocaleDateString('en-US', {
+        year: 'numeric',
+        month: 'long',
+        day: 'numeric'
+      });
+      
+      const leaveTypeText = getLeaveTypeText(formData.leaveType);
+      const reasonText = getReasonText(formData.reason);
+      
+      letterContent.innerHTML = `
+        <div class="letter-header">
+          <div class="school-name">BC360 Educational Institution</div>
+          <div class="school-address">123 Education Street, Knowledge City, KC 12345</div>
+          <div class="school-address">Phone: (555) 123-4567 | Email: info@bc360.edu</div>
+        </div>
+        
+        <div class="letter-subject">Leave Application</div>
+        
+        <div class="letter-date">Date: ${today}</div>
+        
+        <div class="letter-to">
+          <div class="letter-to-title">To,</div>
+          <div>${formData.toWhom || 'The Principal'}</div>
+          <div>BC360 Educational Institution</div>
+          <div>123 Education Street</div>
+          <div>Knowledge City, KC 12345</div>
+        </div>
+        
+        <div class="letter-body">
+          <p><strong>Subject: Application for ${leaveTypeText}</strong></p>
+          
+          <p>Respected Sir/Madam,</p>
+          
+          <p>I, <strong>${formData.teacherName}</strong>, working as <strong>${formData.designation}</strong> in the <strong>${formData.department}</strong>, hereby submit my application for ${leaveTypeText.toLowerCase()} from <strong>${fromDate}</strong> to <strong>${toDate}</strong> (${formData.numberOfDays} day${formData.numberOfDays > 1 ? 's' : ''}).</p>
+          
+          <p><strong>Reason for Leave:</strong> ${reasonText}</p>
+          
+          <p><strong>Detailed Reason:</strong></p>
+          <p>${formData.detailedReason}</p>
+          
+          ${formData.contactNumber ? `<p><strong>Contact During Leave:</strong> ${formData.contactNumber}</p>` : ''}
+          
+          <p>I assure you that I will complete all pending work before my leave and will resume my duties on the specified date. I kindly request you to grant me the leave and oblige.</p>
+          
+          <p>Thanking you,</p>
+          <p>Yours faithfully,</p>
+        </div>
+        
+        <div class="letter-signature">
+          <div class="signature-section">
+            <div class="signature-line"></div>
+            <div class="signature-name">${formData.teacherName}</div>
+            <div class="signature-title">${formData.designation}</div>
+          </div>
+        </div>
+        
+        <div class="letter-footer">
+          <p>This is a computer-generated document. No physical signature is required.</p>
+          <p>Generated on: ${new Date().toLocaleString()}</p>
+        </div>
+      `;
+    }
+    
+    function getLeaveFormData() {
+      return {
+        teacherName: document.getElementById('teacherName').value,
+        toWhom: document.getElementById('toWhom').value,
+        department: document.getElementById('department').value,
+        designation: document.getElementById('designation').value,
+        leaveType: document.querySelector('input[name="leaveType"]:checked')?.value,
+        fromDate: document.getElementById('fromDate').value,
+        toDate: document.getElementById('toDate').value,
+        numberOfDays: document.getElementById('numberOfDays').value,
+        reason: document.getElementById('leaveReason').value,
+        detailedReason: document.getElementById('detailedReason').value,
+        contactNumber: document.getElementById('contactNumber').value
+      };
+    }
+    
+    function getLeaveTypeText(type) {
+      const types = {
+        'casual': 'Casual Leave',
+        'sick': 'Sick Leave',
+        'earned': 'Earned Leave',
+        'personal': 'Personal Leave'
+      };
+      return types[type] || 'Leave';
+    }
+    
+    function getReasonText(reason) {
+      const reasons = {
+        'personal': 'Personal Work',
+        'medical': 'Medical Emergency',
+        'family': 'Family Function',
+        'travel': 'Travel',
+        'other': 'Other Personal Reasons'
+      };
+      return reasons[reason] || reason;
+    }
+    
+    function printLeaveLetter() {
+      const letterContent = document.getElementById('leaveLetterContent');
+      const content = letterContent.innerHTML;
+      const formData = getLeaveFormData();
+      
+      // Create a new window specifically for printing
+      const printWindow = window.open('', '_blank');
+      printWindow.document.write(`
+        <!DOCTYPE html>
+        <html>
+        <head>
+          <title>Leave Application - ${formData.teacherName}</title>
+          <style>
+            @page {
+              size: A4;
+              margin: 1in;
+            }
+            body {
+              font-family: 'Times New Roman', serif;
+              line-height: 1.5;
+              color: #333;
+              margin: 0;
+              padding: 0;
+              background: white;
+              font-size: 12pt;
+            }
+            .letter-content {
+              width: 100%;
+              max-width: 100%;
+              margin: 0;
+              padding: 0;
+              page-break-after: avoid;
+              page-break-inside: avoid;
+            }
+            .letter-header {
+              text-align: center;
+              margin-bottom: 20px;
+              border-bottom: 2px solid #333;
+              padding-bottom: 15px;
+            }
+            .school-name {
+              font-size: 18pt;
+              font-weight: bold;
+              color: #209194;
+              margin-bottom: 5px;
+            }
+            .school-address {
+              font-size: 10pt;
+              color: #666;
+              margin-bottom: 5px;
+            }
+            .letter-subject {
+              font-size: 14pt;
+              font-weight: bold;
+              text-align: center;
+              margin: 20px 0;
+              text-transform: uppercase;
+              letter-spacing: 1px;
+            }
+            .letter-date {
+              text-align: right;
+              margin-bottom: 20px;
+              font-size: 10pt;
+            }
+            .letter-to {
+              margin-bottom: 15px;
+            }
+            .letter-to-title {
+              font-weight: bold;
+              margin-bottom: 3px;
+            }
+            .letter-body {
+              text-align: justify;
+              margin-bottom: 20px;
+              font-size: 11pt;
+            }
+            .letter-body p {
+              margin-bottom: 8px;
+            }
+            .letter-signature {
+              margin-top: 25px;
+              text-align: left;
+            }
+            .signature-section {
+              text-align: left;
+            }
+            .signature-line {
+              width: 200px;
+              border-top: 1px solid #333;
+              margin-top: 30px;
+              margin-bottom: 8px;
+            }
+            .signature-name {
+              font-weight: bold;
+              margin-bottom: 3px;
+            }
+            .signature-title {
+              font-size: 9pt;
+              color: #666;
+            }
+            .letter-footer {
+              margin-top: 15px;
+              text-align: center;
+              font-size: 8pt;
+              color: #666;
+              border-top: 1px solid #eee;
+              padding-top: 10px;
+            }
+            @media print {
+              body { 
+                margin: 0; 
+                padding: 0;
+                width: 100%;
+                height: 100%;
+              }
+              .letter-content {
+                page-break-after: avoid;
+                page-break-inside: avoid;
+                width: 100%;
+                max-width: 100%;
+                margin: 0;
+                padding: 0;
+              }
+            }
+          </style>
+        </head>
+        <body>
+          <div class="letter-content">
+            ${content}
+          </div>
+        </body>
+        </html>
+      `);
+      printWindow.document.close();
+      
+      // Wait for content to load then print
+      printWindow.onload = function() {
+        setTimeout(function() {
+          printWindow.print();
+          setTimeout(function() {
+            printWindow.close();
+          }, 1000);
+        }, 500);
+      };
+    }
+    
+    function downloadLeaveLetter() {
+      const letterContent = document.getElementById('leaveLetterContent');
+      const content = letterContent.innerHTML;
+      const formData = getLeaveFormData();
+      
+      // Create a new window with the letter content for PDF generation
+      const printWindow = window.open('', '_blank');
+      printWindow.document.write(`
+        <!DOCTYPE html>
+        <html>
+        <head>
+          <title>Leave Application - ${formData.teacherName} - ${new Date().toLocaleDateString()}</title>
+          <style>
+            @page {
+              size: A4;
+              margin: 1in;
+            }
+            body {
+              font-family: 'Times New Roman', serif;
+              line-height: 1.6;
+              color: #333;
+              margin: 0;
+              padding: 0;
+              background: white;
+              font-size: 12pt;
+            }
+            .letter-header {
+              text-align: center;
+              margin-bottom: 20px;
+              border-bottom: 2px solid #333;
+              padding-bottom: 15px;
+            }
+            .school-name {
+              font-size: 18pt;
+              font-weight: bold;
+              color: #209194;
+              margin-bottom: 5px;
+            }
+            .school-address {
+              font-size: 10pt;
+              color: #666;
+              margin-bottom: 5px;
+            }
+            .letter-subject {
+              font-size: 14pt;
+              font-weight: bold;
+              text-align: center;
+              margin: 20px 0;
+              text-transform: uppercase;
+              letter-spacing: 1px;
+            }
+            .letter-date {
+              text-align: right;
+              margin-bottom: 20px;
+              font-size: 10pt;
+            }
+            .letter-to {
+              margin-bottom: 15px;
+            }
+            .letter-to-title {
+              font-weight: bold;
+              margin-bottom: 3px;
+            }
+            .letter-body {
+              text-align: justify;
+              margin-bottom: 20px;
+              font-size: 11pt;
+            }
+            .letter-body p {
+              margin-bottom: 10px;
+            }
+            .letter-signature {
+              margin-top: 30px;
+              text-align: left;
+            }
+            .signature-section {
+              text-align: left;
+            }
+            .signature-line {
+              width: 200px;
+              border-top: 1px solid #333;
+              margin-top: 40px;
+              margin-bottom: 8px;
+            }
+            .signature-name {
+              font-weight: bold;
+              margin-bottom: 3px;
+            }
+            .signature-title {
+              font-size: 9pt;
+              color: #666;
+            }
+            .letter-footer {
+              margin-top: 20px;
+              text-align: center;
+              font-size: 8pt;
+              color: #666;
+              border-top: 1px solid #eee;
+              padding-top: 10px;
+            }
+            @media print {
+              body { 
+                margin: 0; 
+                padding: 0;
+              }
+              .letter-content {
+                page-break-after: avoid;
+                page-break-inside: avoid;
+              }
+            }
+          </style>
+        </head>
+        <body>
+          <div class="letter-content">
+            ${content}
+          </div>
+        </body>
+        </html>
+      `);
+      printWindow.document.close();
+      
+      // Wait for content to load then trigger print for PDF
+      printWindow.onload = function() {
+        setTimeout(function() {
+          printWindow.print();
+          setTimeout(function() {
+            printWindow.close();
+          }, 1000);
+        }, 500);
+      };
+    }
+    
+    // Close popups when clicking outside
+    document.addEventListener('click', function(event) {
+      const notificationPopup = document.getElementById('notificationPopup');
+      const leavePopup = document.getElementById('leavePopup');
+      const messagePopup = document.getElementById('messagePopup');
+      const leaveLetterPopup = document.getElementById('leaveLetterPopup');
+      
+      if (event.target.classList.contains('custom-popup-overlay')) {
+        notificationPopup.classList.remove('active');
+        leavePopup.classList.remove('active');
+        messagePopup.classList.remove('active');
+        leaveLetterPopup.classList.remove('active');
+      }
+    });
+    
+    // Initialize news
+    document.addEventListener('DOMContentLoaded', function() {
+      setCurrentDate();
+      renderFeaturedNews();
+      renderNewsGrid();
+      renderSidebarNews();
+      renderQuiz();
+      
+      // Add event listeners for tabs and filters
+      document.querySelectorAll('.news-tab').forEach(tab => {
+        tab.addEventListener('click', () => switchTab(tab.dataset.tab));
+      });
+      
+      document.querySelectorAll('.news-filter').forEach(filter => {
+        filter.addEventListener('click', () => filterByCategory(filter.dataset.category));
+      });
+      
+      // Add event listener for modal close
+      document.getElementById('modalClose').addEventListener('click', closeNewsModal);
+    });
+  </script>
+</body>
+</html>

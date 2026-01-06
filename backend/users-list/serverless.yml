@@ -1,0 +1,71 @@
+service: Inventory-users
+
+provider:
+  name: aws
+  runtime: nodejs18.x
+  region: ap-south-1
+  memorySize: 1024
+  timeout: 10
+  iamRoleStatements:
+    - Effect: Allow
+      Action:
+        - lambda:InvokeFunction
+        - logs:CreateLogGroup
+        - logs:CreateLogStream
+        - logs:PutLogEvents
+      Resource: "*"
+
+functions:
+
+  inventoryuser:
+    handler: inventoryuser.handler
+    events:
+      - http:
+          path: inventoryuser
+          method: ANY
+          cors: true
+      - http:
+          path: inventoryuser/login
+          method: POST
+          cors: true
+
+  vendor:
+    handler: vendor.handler
+    events:
+      - http:
+          path: vendor
+          method: ANY
+          cors: true
+
+  products:
+    handler: products.handler
+    events:
+      - http:
+          path: products
+          method: ANY
+          cors: true
+
+  purchase:
+    handler: purchase.handler
+    events:
+      - http:
+          path: purchase
+          method: ANY
+          cors: true
+
+plugins:
+  - serverless-offline
+
+package:
+  patterns:
+    - '!**/.git/**'
+    - '!**/.serverless/**'
+    - '!**/.vscode/**'
+    - '!**/.env'
+    - '!**/.env.*'
+    - '!**/README.md'
+    - '!**/*.md'
+    - '!**/package-lock.json'
+    - '!**/yarn.lock'
+    - '!**/.DS_Store'
+    - 'node_modules/**'

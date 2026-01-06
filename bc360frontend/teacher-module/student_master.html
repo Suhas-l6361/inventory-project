@@ -1,0 +1,1093 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <title>BC360</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css"/>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@500;700&display=swap" rel="stylesheet"/>
+  <style>
+    :root {
+      --sidebar1: #0b3558;
+      --sidebar2: #1277bc;
+      --sidebar-shadow: 0 4px 26px #1d26401c;
+      --sidebar-width: 245px;
+      --accent: #209194;
+      --accent-light: #e6f7f9;
+      --bg: #f5f6fa;
+      --card: #fff;
+      --border: #e3e7ef;
+      --label: #264a5e;
+      --input: #234042;
+      --subtle: #6e96a5;
+      --error: #ff547c;
+      --required: #ffbd03;
+      --radius: 13px;
+      --shadow: 0 1.5px 10px #1d264015;
+      --success: #26bf67;
+    }
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      font-family: 'Inter', Arial, sans-serif;
+      background: var(--bg);
+      min-height: 100vh;
+      width: 100vw;
+      color: var(--input);
+      overflow-x: hidden;
+    }
+    .app-flex {
+      display: flex;
+      flex-direction: row;
+      min-height: 100vh;
+      width: 100vw;
+    }
+    .sidebar {
+      width: var(--sidebar-width);
+      min-width: var(--sidebar-width);
+      background: linear-gradient(180deg, var(--sidebar1) 0%, var(--sidebar2) 100%);
+      color: #fff;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      box-shadow: var(--sidebar-shadow);
+      z-index: 1050;
+      height: 100vh;
+      position: fixed;
+      left: 0; top: 0;
+      transition: left 0.28s;
+      overflow-y: auto;
+      scrollbar-width: thin;
+      scrollbar-color: #cce6ff #fff;
+    }
+    .sidebar::-webkit-scrollbar { width: 6px; background: #f1f5fc;}
+    .sidebar::-webkit-scrollbar-thumb { background: #cce6ff; border-radius: 4px;}
+    .sidebar .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-size: 1.25rem;
+      font-weight: 700;
+      padding: 32px 0 14px 19px;
+      letter-spacing: 0.02em;
+      transition: transform 0.2s ease;
+    }
+    .sidebar .brand:hover {
+      transform: translateX(5px);
+    }
+    .sidebar .brand img {
+      width: 36px; height: 36px;
+      border-radius: 9px;
+      border: 1.5px solid #fff;
+      background: #fff;
+      object-fit: cover;
+      box-shadow: 0 2px 5px #26bf6720;
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+    .sidebar .brand:hover img {
+      transform: scale(1.05);
+      box-shadow: 0 4px 12px #26bf6740;
+    }
+    .sidebar hr {
+      border: 0; border-top: 1.3px solid #ffffff22; margin: 0 12px 16px 12px;
+    }
+    .sidebar ul {
+      list-style: none; padding: 0; margin: 0;
+    }
+    .sidebar ul li { margin: 0; }
+    .sidebar ul li a {
+      color: #fff;
+      font-size: 1.06rem;
+      text-decoration: none;
+      display: flex;
+      align-items: center;
+      padding: 12px 10px 12px 24px;
+      border-radius: 7px 0 0 7px;
+      transition: all 0.22s ease;
+      font-weight: 500;
+      gap: 13px;
+      cursor: pointer;
+      position: relative;
+      overflow: hidden;
+    }
+    .sidebar ul li a::before {
+      content: '';
+      position: absolute;
+      left: 0;
+      top: 0;
+      height: 100%;
+      width: 0;
+      background: linear-gradient(90deg, rgba(255,255,255,0.1) 0%, rgba(255,255,255,0.05) 100%);
+      transition: width 0.3s ease;
+    }
+    .sidebar ul li a:hover::before {
+      width: 100%;
+    }
+    .sidebar ul li a.active, .sidebar ul li a:hover {
+      background: rgba(255,255,255,0.15);
+      transform: translateX(5px);
+      box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+    }
+    .sidebar ul li a i {
+      transition: transform 0.2s ease, color 0.2s ease;
+    }
+    .sidebar ul li a:hover i {
+      transform: scale(1.1);
+      color: #fff;
+    }
+    .sidebar .logout {
+      border-top: 1px solid rgba(255,255,255,0.2);
+      margin-top: 15px;
+      padding: 24px 0 28px 10px;
+    }
+    .sidebar .logout a {
+      color: #fff;
+      font-size: 1.05rem;
+      text-decoration: none;
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      padding: 10px 12px 10px 24px;
+      border-radius: 6px;
+      transition: all 0.22s ease;
+      cursor: pointer;
+      position: relative;
+      overflow: hidden;
+    }
+    .sidebar .logout a::before {
+      content: '';
+      position: absolute;
+      left: 0;
+      top: 0;
+      height: 100%;
+      width: 0;
+      background: linear-gradient(90deg, rgba(255,255,255,0.1) 0%, rgba(255,255,255,0.05) 100%);
+      transition: width 0.3s ease;
+    }
+    .sidebar .logout a:hover::before {
+      width: 100%;
+    }
+    .sidebar .logout a:hover { 
+      background: rgba(255,255,255,0.15);
+      transform: translateX(5px);
+      box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+    }
+    .sidebar .logout a i {
+      transition: transform 0.2s ease;
+    }
+    .sidebar .logout a:hover i {
+      transform: scale(1.1);
+    }
+    .main-content {
+      margin-left: var(--sidebar-width);
+      flex: 1;
+      width: calc(100vw - var(--sidebar-width));
+      min-height: 100vh;
+      background: var(--bg);
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      position: relative;
+      padding: 0;
+      transition: margin-left 0.28s;
+    }
+    .top-bar {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      gap: 15px;
+      background: #f8fafd;
+      border-bottom: 1.3px solid var(--border);
+      padding: 25px 32px 18px 32px;
+      font-size: 1.32rem;
+      font-weight: 700;
+      letter-spacing: 0.01em;
+      color: var(--accent);
+      position: relative;
+      z-index: 2;
+    }
+    .top-bar .fa-user-graduate {
+      font-size: 2.1rem;
+      color: var(--accent);
+    }
+    .sidebar-hamburger {
+      display: none;
+      position: fixed;
+      top: 17px;
+      right: 20px;
+      z-index: 2001;
+      font-size: 2.1rem;
+      background: #fff;
+      color: var(--sidebar1);
+      border: none;
+      border-radius: 7px;
+      padding: 6px 14px 7px 14px;
+      box-shadow: 0 2px 12px #1d264010;
+      cursor: pointer;
+      transition: background 0.18s, color 0.18s;
+    }
+    .sidebar-hamburger.menu-open {
+      background: #e4f0fc;
+      color: #217ee3;
+    }
+    .sidebar-hamburger .fa-times { display: none; }
+    .sidebar-hamburger.menu-open .fa-bars { display: none; }
+    .sidebar-hamburger.menu-open .fa-times { display: inline; }
+    .sidebar-overlay {
+      display: none;
+      position: fixed;
+      top: 0; left: 0; right: 0; bottom: 0;
+      background: rgba(30,40,60,0.18);
+      z-index: 2000;
+      transition: opacity 0.2s;
+    }
+    .sidebar-overlay.active { display: block; }
+    .form-card {
+      width: 100%;
+      background: var(--card);
+      border-radius: 0 0 var(--radius) var(--radius);
+      box-shadow: var(--shadow);
+      padding: 34px 18px 18px 18px;
+      border-bottom: 1.5px solid var(--border);
+      border-top: 4px solid var(--accent);
+      display: flex;
+      flex-direction: column;
+      gap: 0;
+      max-width: 1150px;
+      margin: 20px auto 0 auto;
+    }
+    .form-section-title {
+      font-size: 1.11rem;
+      font-weight: 700;
+      margin: 17px 0 7px 0;
+      color: #238178;
+      letter-spacing: 0.01em;
+      padding-top: 5px;
+    }
+    .class-select-row {
+      display: flex;
+      gap: 17px;
+      margin-bottom: 24px;
+      width: 100%;
+      flex-wrap: wrap;
+      justify-content: flex-start;
+    }
+    .class-radio-btn {
+      position: relative;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 1.01rem;
+      color: var(--label);
+      padding: 7px 18px 7px 12px;
+      background: var(--accent-light);
+      border: 1.7px solid var(--border);
+      border-radius: 8px;
+      cursor: pointer;
+      transition: border .15s, color .18s, background .16s;
+      font-weight: 600;
+      min-width: 96px;
+      user-select: none;
+    }
+    .class-radio-btn.selected {
+      border: 2px solid var(--accent);
+      color: var(--accent);
+      background: #f6fbff;
+    }
+    .class-radio-btn input[type="radio"] {
+      display: none;
+    }
+    .required-info-bar {
+      display: flex;
+      align-items: center;
+      background: #fff9e0;
+      color: #bc9000;
+      font-weight: 600;
+      padding: 9px 13px;
+      margin-bottom: 10px;
+      font-size: 1rem;
+      border-radius: 8px;
+      gap: 9px;
+      box-shadow: 0 1px 5px #ffecba14;
+    }
+    .required-badge {
+      background: var(--required);
+      color: #fff;
+      font-size: 0.9em;
+      font-weight: 700;
+      border-radius: 5px;
+      padding: 1.5px 8px;
+      margin-left: 5px;
+    }
+    .form-fields {
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      gap: 13px;
+      margin-top: 10px;
+    }
+    .field-row {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      width: 100%;
+    }
+    .field-label {
+      min-width: 200px;
+      font-size: 1.01rem;
+      color: var(--label);
+      font-weight: 600;
+      margin-bottom: 0;
+      letter-spacing: 0.01em;
+    }
+    .required-label {
+      color: var(--required);
+      font-weight: 700;
+    }
+    .input-group {
+      flex: 1;
+      position: relative;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .input-group .fa {
+      position: absolute;
+      left: 12px;
+      color: var(--accent);
+      font-size: 1.01rem;
+      top: 50%;
+      transform: translateY(-50%);
+      opacity: 0.89;
+    }
+    .input-group input, .input-group select, .input-group textarea {
+      width: 100%;
+      font-size: 1.03rem;
+      padding: 10px 12px 10px 37px;
+      border-radius: 7px;
+      border: 1.5px solid var(--border);
+      background: #fafdff;
+      color: var(--input);
+      outline: none;
+      transition: border .16s;
+      font-family: inherit;
+    }
+    .input-group textarea { resize: vertical; min-height: 38px; }
+    .input-group input:focus, .input-group select:focus, .input-group textarea:focus {
+      border-color: var(--accent);
+    }
+    .input-group input[type="file"] {
+      padding-left: 37px !important;
+      background: none;
+    }
+    .input-group input[type="file"]::-webkit-file-upload-button {
+      background: var(--accent-light);
+      color: var(--accent);
+      border: none;
+      border-radius: 5px;
+      padding: 5px 14px;
+      font-weight: 600;
+      font-family: inherit;
+      cursor: pointer;
+      font-size: 1rem;
+      transition: background 0.13s;
+      margin-right: 7px;
+    }
+    .input-group input[type="file"]:hover::-webkit-file-upload-button {
+      background: #c0f2f7;
+    }
+    .photo-preview, .sign-preview {
+      width: 46px; height: 46px;
+      object-fit: cover;
+      border-radius: 6px;
+      margin-left: 13px;
+      box-shadow: 0 1px 5px #2563eb12;
+      border: 1.5px solid var(--border);
+      display: none;
+    }
+    .btn-row {
+      display: flex;
+      gap: 10px;
+      justify-content: center;
+      margin-top: 5px;
+    }
+    .submit-btn {
+      background: var(--accent);
+      color: #fff;
+      font-weight: 700;
+      border: none;
+      border-radius: 8px;
+      padding: 10px 38px;
+      font-size: 1.08rem;
+      cursor: pointer;
+      transition: background .13s;
+      margin-bottom: 3px;
+      box-shadow: 0 2px 5px #20919420;
+    }
+    .submit-btn:hover { background: #15626a; }
+    .reset-btn {
+      background: #fff;
+      color: var(--accent);
+      font-weight: 700;
+      border: 2px solid var(--accent);
+      border-radius: 8px;
+      padding: 10px 28px;
+      font-size: 1.08rem;
+      cursor: pointer;
+      transition: background .14s, color .14s;
+      margin-bottom: 3px;
+    }
+    .reset-btn:hover { background: var(--accent-light); color: #15626a; }
+    .students-table-container {
+      margin: 0;
+      padding: 0 0 22px 0;
+      width: 100%;
+      background: var(--card);
+      border-radius: 0 0 var(--radius) var(--radius);
+      box-shadow: var(--shadow);
+      overflow-x: auto;
+      max-width: 1150px;
+      margin-left: auto;
+      margin-right: auto;
+    }
+    .students-table-title {
+      font-size: 1.13rem;
+      font-weight: 700;
+      color: var(--accent);
+      margin: 0 0 11px 14px;
+      padding-top: 23px;
+      padding-bottom: 4px;
+      letter-spacing: 0.01em;
+      display: flex; align-items: center; gap: 7px;
+    }
+    .download-row {
+      margin: 8px 0 8px 15px;
+      display: flex;
+      gap: 10px;
+      align-items: center;
+    }
+    .excel-btn, .pdf-btn {
+      background: var(--success);
+      color: #fff;
+      font-weight: 600;
+      border: none;
+      border-radius: 7px;
+      padding: 7px 16px;
+      font-size: 1rem;
+      cursor: pointer;
+      box-shadow: 0 1px 5px #20919413;
+      transition: background 0.18s;
+    }
+    .pdf-btn { background: #ff7d1c;}
+    .excel-btn:hover { background: #1fae57;}
+    .pdf-btn:hover { background: #e34f0d;}
+    table {
+      border-collapse: collapse;
+      width: 100%;
+      background: #fafdff;
+      border-radius: 8px;
+      overflow: hidden;
+      box-shadow: 0 1.5px 9px #20919409;
+      margin: 0;
+      min-width: 1100px;
+      table-layout: fixed;
+    }
+    th, td {
+      padding: 8px 7px;
+      text-align: left;
+      border-bottom: 1.2px solid #e3e7ef;
+      vertical-align: middle;
+      font-size: 0.97rem;
+      word-break: break-word;
+      white-space: pre-line;
+    }
+    th {
+      background: #209194;
+      color: #fff;
+      font-weight: 700;
+    }
+    td {
+      color: #28444b;
+      font-weight: 500;
+      background: #fff;
+    }
+    tr th, tr td { border: 1px solid #e7eded; }
+    .actions button {
+      padding: 4px 10px;
+      border-radius: 6px;
+      border: none;
+      font-weight: 600;
+      font-size: .97rem;
+      cursor: pointer;
+      margin: 0 2px;
+    }
+    .edit-btn { background: #d1f2ea; color: #076f60;}
+    .del-btn { background: #ffe2e2; color: #d6002b;}
+    .edit-btn:hover { background: #14b79d; color: #fff;}
+    .del-btn:hover { background: #ff1c1c; color: #fff;}
+    .table-photo, .table-sign {
+      width: 33px; height: 33px;
+      border-radius: 5px;
+      object-fit: cover;
+      box-shadow: 0 1px 6px #20919413;
+      border: 1.1px solid #e3e7ef;
+    }
+    .hidden { display: none !important; }
+    .required-input {
+      border-color: var(--required) !important;
+      background: #fff7e0 !important;
+      box-shadow: 0 1px 4px #ffbd0333;
+    }
+    #casteSelectMaster { width: 120px; min-width: 120px; max-width: 140px; }
+    #casteOtherInputMaster { width: 230px !important; min-width: 200px !important; max-width: 270px !important; }
+    @media (max-width: 1150px) {
+      .sidebar {
+        left: -260px;
+        position: fixed;
+        width: var(--sidebar-width);
+        max-width: var(--sidebar-width);
+        z-index: 3001;
+        transition: left 0.25s;
+        overflow-y: auto !important;
+        max-height: 100vh !important;
+        scrollbar-width: thin;
+      }
+      .sidebar.menu-open {
+        left: 0;
+      }
+      .main-content {
+        margin-left: 0;
+        width: 100vw;
+      }
+      .sidebar-hamburger { display: block; }
+      .sidebar-overlay { display: none; }
+      .sidebar-overlay.active { display: block; }
+    }
+    @media (max-width: 900px) {
+      .form-card, .students-table-container {max-width: 100vw;}
+      th, td {font-size: 0.96rem;}
+      table {min-width: 900px;}
+    }
+    @media (max-width: 700px) {
+      .form-card, .students-table-container {padding: 8px 2vw;}
+      .form-card {padding: 12px 2vw 10px 2vw;}
+      .field-label {min-width: 93px;}
+      table {min-width: 590px;}
+      .main-content {min-width: 0; width: 100vw;}
+      .top-bar {padding: 16px 7px 13px 9px;}
+      .class-select-row {gap: 7px;}
+      .sidebar-hamburger {
+        right: 10px;
+        top: 10px;
+        font-size: 2rem;
+        padding: 4px 12px 5px 12px;
+      }
+    }
+    @media (max-width: 500px) {
+      .form-card {padding: 6px 2vw;}
+      .top-bar {padding: 10px 3px;}
+      .students-table-title {font-size: 0.97rem;}
+      th, td {font-size: 0.93rem;}
+      .field-label {font-size: 0.97rem;}
+      table {min-width: 800px;}
+      .sidebar-hamburger {
+        right: 7px;
+        top: 7px;
+        font-size: 1.7rem;
+        padding: 2.5px 10px 3px 10px;
+      }
+    }
+    @media (max-width: 440px) {
+      .field-row {flex-direction: column;align-items:flex-start;}
+      .input-group{width:100%;}
+      .field-label{margin-bottom: 3px;}
+      table {min-width: 600px;}
+    }
+  </style>
+</head>
+<body>
+  <button class="sidebar-hamburger" id="menuToggle" aria-label="Toggle Menu">
+    <i class="fas fa-bars"></i>
+    <i class="fas fa-times"></i>
+  </button>
+  <div class="sidebar-overlay" id="sidebarOverlay"></div>
+  <div class="app-flex">
+    <div class="sidebar" id="sidebar">
+      <div>
+        <div class="brand">
+          <img src="./BC360-logo.jpg"/>
+          Teacher Panel
+        </div>
+        <hr>
+        <ul>
+          <li><a href="./home.html"><i class="fas fa-home"></i> Home</a></li>
+          <li><a href="./student_school.html" class="active"><i class=" fas fa-people-group"></i> Add Students</a></li>
+          <li><a href="./attendance.html" ><i class="fas fa-calendar-check"></i> Attendance</a></li>
+          <li><a href="./attendance_retrival.html"><i class="fas fa-chart-line"></i> Attendance Reports</a></li>
+          <li><a href="./lesson-planner.html"><i class="fas fa-book-open"></i> Lesson Planner</a></li>
+          <li><a href="./Assignment_management.html"><i class="fas fa-book-open"></i> Assignment Management</a></li>
+          <li><a href="./online_text.html"><i class="fas fa-file-alt"></i> Online Text</a></li>
+          <li><a href="./marks_entry.html"><i class="fas fa-graduation-cap"></i> Marks Entry</a></li>
+          <li><a href="./student_dashboard.html" ><i class="fas fa-chart-bar"></i> Performance Dashboard</a></li>
+          <li><a href="./time_table.html" ><i class="fas fa-calendar"></i> Timetable Management</a></li>
+          <li><a href="./content_sharing.html" ><i class="fas fa-share-nodes"></i> Content Sharing</a></li>
+          <li><a href="./image_upload.html"><i class="fas fa-cloud-upload-alt"></i> Upload Images</a></li>
+          <li><a href="./display_image.html"><i class="fas fa-images"></i> Gallery</a></li>
+          <li><a href="./respond_parent.html"><i class="fas fa-comments"></i> Parent Communication</a></li>
+          <li><a href="./student_analystics.html" ><i class="fas fa-chart-line"></i> Student Analytics</a></li>
+          <li><a href="./announcement.html"><i class="fas fa-bullhorn"></i> Announcement</a></li>
+          <li><a href="./news.html"><i class="fas fa-newspaper"></i> News</a></li>
+          <li><a href="./changePassword.html"><i class="fas fa-key"></i> Change Password</a></li>
+        </ul>
+      </div>
+      <div class="logout">
+        <a href="#"><i class="fas fa-right-from-bracket"></i> Logout</a>
+      </div>
+    </div>
+    <div class="main-content" id="mainContent">
+      <div class="top-bar">
+        <i class="fa-solid fa-user-graduate"></i>
+        Student Registration - Masters
+      </div>
+      <div class="form-card">
+        <form id="masterForm" autocomplete="off">
+          <div class="class-select-row" id="classRadioGroup">
+            <label class="class-radio-btn"><input type="radio" name="classGroup" value="1-10th"/>1-10th</label>
+            <label class="class-radio-btn"><input type="radio" name="classGroup" value="PUC"/>PUC</label>
+            <label class="class-radio-btn"><input type="radio" name="classGroup" value="Degree"/>Degree</label>
+            <label class="class-radio-btn selected"><input type="radio" name="classGroup" value="Masters" checked/>Masters</label>
+            <label class="class-radio-btn"><input type="radio" name="classGroup" value="Engineering"/>Engineering</label>
+          </div>
+          <div class="required-info-bar" id="requiredInfoMaster">
+            <i class="fa fa-info-circle"></i>
+            <span>
+              The following fields are <span class="required-badge">Required</span> :
+              Full Name, Gender, Master’s Program, Specialization, Academic Year & Semester
+            </span>
+          </div>
+          <div class="form-fields" id="fields-master">
+            <div class="form-section-title">Personal Information</div>
+            <div class="field-row"><span class="field-label required-label">Full Name (as per degree certificates)*</span>
+              <div class="input-group"><i class="fa fa-user"></i>
+                <input type="text" name="fullName" id="fullNameMaster" placeholder="Full Name"/></div>
+            </div>
+            <div class="field-row"><span class="field-label">Date of Birth</span>
+              <div class="input-group"><i class="fa fa-calendar"></i>
+                <input type="date" name="dob" id="dobMaster"/></div>
+            </div>
+            <div class="field-row"><span class="field-label required-label">Gender*</span>
+              <div class="input-group"><i class="fa fa-venus-mars"></i>
+                <select name="gender" id="genderMaster">
+                  <option value="">Select</option>
+                  <option>Male</option><option>Female</option><option>Other</option>
+                </select></div>
+            </div>
+            <div class="field-row"><span class="field-label">Aadhar Number</span>
+              <div class="input-group"><i class="fa fa-id-card"></i>
+                <input type="text" name="aadhar" id="aadharMaster" pattern="^\d{4}\s?\d{4}\s?\d{4}$" maxlength="14" placeholder="XXXX XXXX XXXX"/></div>
+            </div>
+            <div class="field-row"><span class="field-label">Father’s/Mother’s/Guardian’s Name</span>
+              <div class="input-group"><i class="fa fa-user-tie"></i>
+                <input type="text" name="guardian" id="guardianMaster" placeholder="Father/Mother/Guardian Name"/></div>
+            </div>
+            <div class="field-row"><span class="field-label">Student’s Mobile Number</span>
+              <div class="input-group"><i class="fa fa-phone"></i>
+                <input type="tel" name="studentMobile" id="studentMobileMaster" maxlength="10" pattern="^\d{10}$" placeholder="Student Mobile"/></div>
+            </div>
+            <div class="field-row"><span class="field-label">Student’s Email</span>
+              <div class="input-group"><i class="fa fa-envelope"></i>
+                <input type="email" name="studentEmail" id="studentEmailMaster" placeholder="Student Email"/></div>
+            </div>
+            <div class="field-row"><span class="field-label">Parent’s Contact Number</span>
+              <div class="input-group"><i class="fa fa-phone"></i>
+                <input type="tel" name="parentContact" id="parentContactMaster" maxlength="10" pattern="^\d{10}$" placeholder="Parent Contact Number"/></div>
+            </div>
+            <div class="field-row"><span class="field-label">Parent’s Email</span>
+              <div class="input-group"><i class="fa fa-envelope"></i>
+                <input type="email" name="parentEmail" id="parentEmailMaster" placeholder="Parent Email"/></div>
+            </div>
+            <div class="field-row"><span class="field-label">Permanent & Current Address (with pincode)</span>
+              <div class="input-group"><i class="fa fa-map-marker-alt"></i>
+                <textarea name="address" id="addressMaster" rows="2" placeholder="Address"></textarea></div>
+            </div>
+            <div class="field-row"><span class="field-label">Passport-size Photo Upload</span>
+              <div class="input-group"><i class="fa fa-image"></i>
+                <input type="file" name="photo" id="photoMaster" accept="image/*"/>
+                <img class="photo-preview" id="photoPreviewMaster"/>
+              </div>
+            </div>
+            <div class="field-row"><span class="field-label">Signature Upload</span>
+              <div class="input-group"><i class="fa fa-pen-nib"></i>
+                <input type="file" name="sign" id="signMaster" accept="image/*"/>
+                <img class="sign-preview" id="signPreviewMaster"/>
+              </div>
+            </div>
+            <div class="form-section-title">Academic Details</div>
+            <div class="field-row"><span class="field-label required-label">Master’s Program*</span>
+              <div class="input-group"><i class="fa fa-graduation-cap"></i>
+                <input type="text" name="mastersProgram" id="mastersProgramMaster" placeholder="e.g., MSc in Physics, MBA in Finance"/></div>
+            </div>
+            <div class="field-row"><span class="field-label required-label">Specialization*</span>
+              <div class="input-group"><i class="fa fa-layer-group"></i>
+                <input type="text" name="specialization" id="specializationMaster" placeholder="Specialization (if applicable)"/></div>
+            </div>
+            <div class="field-row"><span class="field-label">University Name & Campus Code</span>
+              <div class="input-group"><i class="fa fa-school"></i>
+                <input type="text" name="university" id="universityMaster" placeholder="University Name & Campus Code"/></div>
+            </div>
+            <div class="field-row"><span class="field-label">Admission Type</span>
+              <div class="input-group"><i class="fa fa-id-badge"></i>
+                <select name="admissionType" id="admissionTypeMaster">
+                  <option value="">Select</option>
+                  <option>Regular</option>
+                  <option>Lateral Entry</option>
+                  <option>Transfer</option>
+                  <option>Re-admission</option>
+                </select></div>
+            </div>
+            <div class="field-row"><span class="field-label required-label">Academic Year & Semester*</span>
+              <div class="input-group"><i class="fa fa-calendar-days"></i>
+                <input type="text" name="academicYear" id="academicYearMaster" placeholder="2024-25, Semester"/></div>
+            </div>
+            <div class="form-section-title">Previous Degree Details (UG)</div>
+            <div class="field-row"><span class="field-label">UG Degree Name</span>
+              <div class="input-group"><i class="fa fa-certificate"></i>
+                <input type="text" name="ugDegree" id="ugDegreeMaster" placeholder="BSc, BCom, BE, etc."/></div>
+            </div>
+            <div class="field-row"><span class="field-label">UG University Name</span>
+              <div class="input-group"><i class="fa fa-school"></i>
+                <input type="text" name="ugUniversity" id="ugUniversityMaster" placeholder="UG University Name"/></div>
+            </div>
+            <div class="field-row"><span class="field-label">UG Registration Number</span>
+              <div class="input-group"><i class="fa fa-id-card"></i>
+                <input type="text" name="ugReg" id="ugRegMaster" placeholder="Registration Number"/></div>
+            </div>
+            <div class="field-row"><span class="field-label">UG Marks/CGPA/Percentage</span>
+              <div class="input-group"><i class="fa fa-percent"></i>
+                <input type="text" name="ugMarks" id="ugMarksMaster" placeholder="Marks/CGPA/Percentage"/></div>
+            </div>
+            <div class="field-row"><span class="field-label">Year of Passing</span>
+              <div class="input-group"><i class="fa fa-calendar"></i>
+                <input type="text" name="ugPassing" id="ugPassingMaster" placeholder="Year of Passing"/></div>
+            </div>
+            <div class="form-section-title">Entrance Exam Details (if applicable)</div>
+            <div class="field-row"><span class="field-label">Exam Name</span>
+              <div class="input-group"><i class="fa fa-file-alt"></i>
+                <input type="text" name="examName" id="examNameMaster" placeholder="e.g., PGCET, KMAT, GATE"/></div>
+            </div>
+            <div class="form-section-title">Category & Others</div>
+            <div class="field-row"><span class="field-label">Caste/Category</span>
+              <div class="input-group">
+                <select name="caste" id="casteSelectMaster">
+                  <option value="">Select</option>
+                  <option>General</option>
+                  <option>SC</option>
+                  <option>ST</option>
+                  <option>OBC</option>
+                  <option>Other</option>
+                </select>
+                <input type="text" id="casteOtherInputMaster" class="hidden" placeholder="Specify Caste/Category">
+              </div>
+            </div>
+            <div class="field-row"><span class="field-label">Minority Status</span>
+              <div class="input-group"><i class="fa fa-users"></i>
+                <select name="minority" id="minorityMaster">
+                  <option value="">Select</option>
+                  <option>Yes</option>
+                  <option>No</option>
+                </select></div>
+            </div>
+            <div class="field-row"><span class="field-label">Blood Group</span>
+              <div class="input-group"><i class="fa fa-droplet"></i>
+                <select name="blood" id="bloodMaster">
+                  <option value="">Select</option>
+                  <option>A+</option><option>A-</option>
+                  <option>B+</option><option>B-</option>
+                  <option>AB+</option><option>AB-</option>
+                  <option>O+</option><option>O-</option>
+                </select></div>
+            </div>
+            <div class="btn-row">
+              <button class="submit-btn" type="submit" id="registerBtnMaster">Register</button>
+              <button class="reset-btn" type="button" id="resetBtnMaster">Reset</button>
+            </div>
+          </div>
+        </form>
+      </div>
+      <div class="students-table-container" id="tableSectionMaster" style="display:none;">
+        <div class="students-table-title">
+          <i class="fa-solid fa-users"></i> Registered Students (Masters)
+        </div>
+        <div class="download-row">
+          <button class="excel-btn" id="excelBtnMaster">Download Excel</button>
+          <button class="pdf-btn" id="pdfBtnMaster">Download PDF</button>
+        </div>
+        <div style="overflow-x:auto;">
+          <table id="studentsTableMaster">
+            <thead>
+              <tr>
+                <th>Student ID</th>
+                <th>Photo</th>
+                <th>Full Name</th>
+                <th>DOB</th>
+                <th>Gender</th>
+                <th>Program</th>
+                <th>Specialization</th>
+                <th>Academic Year & Sem</th>
+                <th>Password</th>
+                <th colspan="2">Actions</th>
+              </tr>
+            </thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js"></script>
+  <script>
+    const sidebar = document.getElementById('sidebar');
+    const menuToggle = document.getElementById('menuToggle');
+    const sidebarOverlay = document.getElementById('sidebarOverlay');
+    function openMenu() {
+      sidebar.classList.add('menu-open');
+      menuToggle.classList.add('menu-open');
+      sidebarOverlay.classList.add('active');
+      document.body.style.overflow = 'hidden';
+    }
+    function closeMenu() {
+      sidebar.classList.remove('menu-open');
+      menuToggle.classList.remove('menu-open');
+      sidebarOverlay.classList.remove('active');
+      document.body.style.overflow = '';
+    }
+    menuToggle.onclick = function() {
+      if(sidebar.classList.contains('menu-open')) closeMenu();
+      else openMenu();
+    };
+    sidebarOverlay.onclick = closeMenu;
+    window.addEventListener('resize', ()=> {
+      if(window.innerWidth>1150) closeMenu();
+    });
+    Array.from(sidebar.querySelectorAll('a')).forEach(a=>{
+      a.onclick=()=>{ if(window.innerWidth<=1150) closeMenu(); location.href=a.getAttribute('href'); }
+    });
+    document.querySelector('.sidebar .logout a').onclick = function(e){ e.preventDefault(); closeMenu(); location.href='./login.html'; };
+
+    function randomStudentID(prefix) {
+      return prefix + '-' + Math.floor(100000 + Math.random() * 900000);
+    }
+    function randomPassword(len=8){
+      const chars="ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnpqrstuvwxyz23456789";
+      let pwd="";
+      for(let i=0;i<len;i++)pwd+=chars[Math.floor(Math.random()*chars.length)];
+      return pwd;
+    }
+    let studentsMaster = [];
+    let editIndex = null;
+    let editImageDataUrl = "", editSignDataUrl = "";
+
+    const radios = document.querySelectorAll('.class-radio-btn');
+    radios.forEach(label => {
+      label.onclick = function(){
+        radios.forEach(l=>l.classList.remove('selected'));
+        label.classList.add('selected');
+        const val = label.querySelector('input').value;
+        if(val === "1-10th") window.location.href = "./student_school.html";
+        else if(val === "PUC") window.location.href = "./student_puc.html";
+        else if(val === "Degree") window.location.href = "./student_degree.html";
+        else if(val === "Masters") location.reload();
+        else if(val === "Engineering") window.location.href = "./student_engineer.html";
+      }
+    });
+
+    document.getElementById('casteSelectMaster').onchange = function(){
+      document.getElementById('casteOtherInputMaster').classList[this.value==='Other'?'remove':'add']('hidden');
+      document.getElementById('casteOtherInputMaster').required = this.value==='Other';
+    };
+
+    document.querySelector('input[name="photo"]').onchange = function(e) {
+      let preview = document.getElementById('photoPreviewMaster');
+      if(this.files && this.files[0]) {
+        let reader = new FileReader();
+        reader.onload = function(ev) {
+          preview.src = ev.target.result;
+          preview.style.display = 'block';
+          editImageDataUrl = ev.target.result;
+        }
+        reader.readAsDataURL(this.files[0]);
+      } else {
+        if(editImageDataUrl) {
+          preview.src = editImageDataUrl;
+          preview.style.display = 'block';
+        } else {
+          preview.style.display = 'none';
+          preview.src = '';
+        }
+      }
+    }
+    document.querySelector('input[name="sign"]').onchange = function(e) {
+      let preview = document.getElementById('signPreviewMaster');
+      if(this.files && this.files[0]) {
+        let reader = new FileReader();
+        reader.onload = function(ev) {
+          preview.src = ev.target.result;
+          preview.style.display = 'block';
+          editSignDataUrl = ev.target.result;
+        }
+        reader.readAsDataURL(this.files[0]);
+      } else {
+        if(editSignDataUrl) {
+          preview.src = editSignDataUrl;
+          preview.style.display = 'block';
+        } else {
+          preview.style.display = 'none';
+          preview.src = '';
+        }
+      }
+    }
+    document.getElementById('resetBtnMaster').onclick = function(){
+      let f = document.forms.masterForm;
+      let retain = {};
+      ["mastersProgram","specialization","university","admissionType","academicYear"].forEach(n=>retain[n]=f[n].value);
+      f.reset();
+      for(let n in retain) f[n].value = retain[n];
+      document.getElementById('photoPreviewMaster').style.display = 'none'; document.getElementById('photoPreviewMaster').src = '';
+      document.getElementById('signPreviewMaster').style.display = 'none'; document.getElementById('signPreviewMaster').src = '';
+      document.getElementById('casteOtherInputMaster').classList.add('hidden');
+      editIndex = null;
+      editImageDataUrl = ""; editSignDataUrl = "";
+      document.getElementById('tableSectionMaster').style.display = (studentsMaster.length) ? "" : "none";
+    }
+    document.getElementById('masterForm').onsubmit = function(e){
+      e.preventDefault();
+      let f = this;
+      let requiredFields = ["fullName","gender","mastersProgram","specialization","academicYear"];
+      let error = false;
+      requiredFields.forEach(n=>{
+        let el=f[n]; if(!el.value){
+          el.classList.add("required-input");
+          error=true;
+        } else el.classList.remove("required-input");
+      });
+      if(error){alert("Please fill all required fields marked in yellow.");return;}
+      let data = {};
+      ["fullName","dob","gender","aadhar","guardian","studentMobile","studentEmail","parentContact","parentEmail","address","mastersProgram","specialization","university","admissionType","academicYear","ugDegree","ugUniversity","ugReg","ugMarks","ugPassing","examName","caste","minority","blood"].forEach(n=>data[n]=f[n]?f[n].value:"");
+      if(f["caste"] && f["caste"].value==="Other") data["caste"]=document.getElementById('casteOtherInputMaster').value||"Other";
+      let photoUrl = "", signUrl = "";
+      if(f["photo"].files && f["photo"].files[0]) photoUrl=URL.createObjectURL(f["photo"].files[0]);
+      if(f["sign"].files && f["sign"].files[0]) signUrl=URL.createObjectURL(f["sign"].files[0]);
+      data["photo"]=photoUrl;
+      data["sign"]=signUrl;
+      if(f._editIdxMaster && f._editIdxMaster.value!==""){
+        studentsMaster[+f._editIdxMaster.value] = {
+          ...data,
+          studentID: studentsMaster[+f._editIdxMaster.value].studentID,
+          password: studentsMaster[+f._editIdxMaster.value].password
+        };
+        f.removeChild(f._editIdxMaster);
+      } else {
+        data["studentID"]=randomStudentID("STD");
+        data["password"]=randomPassword(8);
+        studentsMaster.push(data);
+      }
+      renderTableMaster();
+      f.reset();
+      ["mastersProgram","specialization","university","admissionType","academicYear"].forEach(n=>f[n].value = data[n]);
+      document.getElementById('photoPreviewMaster').style.display = 'none'; document.getElementById('photoPreviewMaster').src = '';
+      document.getElementById('signPreviewMaster').style.display = 'none'; document.getElementById('signPreviewMaster').src = '';
+      document.getElementById('casteOtherInputMaster').classList.add('hidden');
+      document.getElementById('tableSectionMaster').style.display = "";
+    }
+    function renderTableMaster(){
+      let tbody = document.querySelector('#studentsTableMaster tbody');
+      tbody.innerHTML="";
+      studentsMaster.forEach((d, i)=>{
+        let row = document.createElement("tr");
+        row.innerHTML=`
+          <td>${d.studentID||""}</td>
+          <td>${d.photo?'<img class="table-photo" src="'+d.photo+'"/>':""}</td>
+          <td>${d.fullName||""}</td>
+          <td>${d.dob||""}</td>
+          <td>${d.gender||""}</td>
+          <td>${d.mastersProgram||""}</td>
+          <td>${d.specialization||""}</td>
+          <td>${d.academicYear||""}</td>
+          <td>${d.password||""}</td>
+          <td class="actions"><button class="edit-btn" onclick="editRowMaster(${i})">Edit</button></td>
+          <td class="actions"><button class="del-btn" onclick="deleteRowMaster(${i})">Delete</button></td>
+        `;
+        tbody.appendChild(row);
+      });
+    }
+    window.editRowMaster = function(idx){
+      let d = studentsMaster[idx];
+      let f = document.forms.masterForm;
+      for(let k in d){if(f[k])f[k].value=d[k];}
+      document.getElementById('photoPreviewMaster').src = d.photo||""; 
+      document.getElementById('photoPreviewMaster').style.display = d.photo?'block':'none';
+      document.getElementById('signPreviewMaster').src = d.sign||""; 
+      document.getElementById('signPreviewMaster').style.display = d.sign?'block':'none';
+      document.querySelector('input[name="photo"]').value = '';
+      document.querySelector('input[name="sign"]').value = '';
+      document.getElementById('casteOtherInputMaster').classList.add('hidden');
+      if (f["caste"].value === "Other") {
+        document.getElementById('casteOtherInputMaster').classList.remove('hidden');
+        document.getElementById('casteOtherInputMaster').value = d.caste;
+      }
+      if(!f._editIdxMaster){
+        let input = document.createElement("input");
+        input.type="hidden";
+        input.name="_editIdxMaster";
+        input.value=idx;
+        f.appendChild(input);
+      } else { f._editIdxMaster.value=idx; }
+      editIndex = idx;
+      editImageDataUrl = d.photo || "";
+      editSignDataUrl = d.sign || "";
+      document.getElementById('tableSectionMaster').style.display = (studentsMaster.length) ? "" : "none";
+    }
+    window.deleteRowMaster = function(idx){
+      if(confirm("Delete this record?")){studentsMaster.splice(idx,1);renderTableMaster();}
+      document.getElementById('tableSectionMaster').style.display = (studentsMaster.length) ? "" : "none";
+    }
+    document.getElementById('excelBtnMaster').onclick = function(){
+      let ws = XLSX.utils.json_to_sheet(studentsMaster);
+      let wb = XLSX.utils.book_new();
+      XLSX.utils.book_append_sheet(wb, ws, "Students");
+      XLSX.writeFile(wb,"students_masters.xlsx");
+    };
+    document.getElementById('pdfBtnMaster').onclick = function(){
+      let doc = new jspdf.jsPDF('l','pt');
+      let university = (document.forms.masterForm["university"].value || studentsMaster[studentsMaster.length-1]?.university || "University Name");
+      let address = (document.forms.masterForm["address"].value || studentsMaster[studentsMaster.length-1]?.address || "Address");
+      let mastersProgram = (document.forms.masterForm["mastersProgram"].value || studentsMaster[studentsMaster.length-1]?.mastersProgram || "Master's Program");
+      let academicYear = (document.forms.masterForm["academicYear"].value || studentsMaster[studentsMaster.length-1]?.academicYear || "");
+      doc.setFontSize(20);
+      doc.text(university, doc.internal.pageSize.getWidth()/2, 45, {align:'center'});
+      doc.setFontSize(13);
+      doc.text(address, doc.internal.pageSize.getWidth()/2, 67, {align:'center'});
+      doc.text(mastersProgram, doc.internal.pageSize.getWidth()/2, 87, {align:'center'});
+      doc.text(academicYear, doc.internal.pageSize.getWidth()/2, 107, {align:'center'});
+      let headers=[["Student ID","Full Name","DOB","Gender","Program","Specialization","Academic Year & Sem","Password"]];
+      let data=studentsMaster.map(d=>[
+        d.studentID||"", d.fullName||"", d.dob||"", d.gender||"", d.mastersProgram||"", d.specialization||"", d.academicYear||"", d.password||""
+      ]);
+      doc.autoTable({
+        head: headers,
+        body: data,
+        margin: {top: 130,left:10,right:10},
+        styles:{fontSize:10,cellPadding:4, halign:'left'},
+        tableWidth: "auto",
+        headStyles:{fillColor:[32,145,148]},
+      });
+      doc.save("students_masters.pdf");
+    };
+    document.getElementById('fields-master').classList.remove('hidden');
+    document.getElementById('requiredInfoMaster').classList.remove('hidden');
+  </script>
+</body>
+</html>

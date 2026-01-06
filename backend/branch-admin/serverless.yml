@@ -1,0 +1,84 @@
+service: Branch-admin-roles
+
+provider:
+  name: aws
+  runtime: nodejs18.x
+  region: ap-south-1
+  memorySize: 1024
+  timeout: 10
+  iamRoleStatements:
+    - Effect: Allow
+      Action:
+        - lambda:InvokeFunction
+        - logs:CreateLogGroup
+        - logs:CreateLogStream
+        - logs:PutLogEvents
+      Resource: "*"
+
+functions:
+
+  branch_admin_order:
+    handler: branch-admin-order.handler
+    events:
+      - http:
+          path: branch-admin-order
+          method: ANY
+          cors: true
+
+  branch_admin_bill:
+    handler: branch-admin-bill.handler
+    events:
+      - http:
+          path: branch-admin-bill
+          method: ANY
+          cors: true
+
+  uniform_set_bulk:
+    handler: uniform-set-bulk.handler
+    events:
+      - http:
+          path: uniform-set-bulk
+          method: ANY
+          cors: true
+
+  book_set_bulk:
+    handler: book-set-bulk.handler
+    events:
+      - http:
+          path: book-set-bulk
+          method: ANY
+          cors: true
+
+  pre_booking:
+    handler: preBooking.handler
+    events:
+      - http:
+          path: pre-booking
+          method: ANY
+          cors: true
+
+  bulk_order:
+    handler: bulkOrder.handler
+    events:
+      - http:
+          path: bulk-order
+          method: ANY
+          cors: true
+
+
+plugins:
+  - serverless-offline
+
+package:
+  patterns:
+    - '!**/.git/**'
+    - '!**/.serverless/**'
+    - '!**/.vscode/**'
+    - '!**/.env'
+    - '!**/.env.*'
+    - '!**/README.md'
+    - '!**/*.md'
+    - '!**/package-lock.json'
+    - '!**/yarn.lock'
+    - '!**/.DS_Store'
+    - 'node_modules/**'

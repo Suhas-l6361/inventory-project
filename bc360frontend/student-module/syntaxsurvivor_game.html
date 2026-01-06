@@ -1,0 +1,1051 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SyntaxSurvivor: Code to Escape!</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Courier New', monospace;
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+            color: #e94560;
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        .header {
+            background: rgba(0, 0, 0, 0.9);
+            backdrop-filter: blur(10px);
+            padding: 1rem;
+            box-shadow: 0 2px 20px rgba(233, 69, 96, 0.3);
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+        }
+
+        .header-content {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        .logo {
+            font-size: 1.5rem;
+            font-weight: bold;
+            color: #e94560;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .logo::before {
+            content: "💻";
+            font-size: 2rem;
+        }
+
+        .stats {
+            display: flex;
+            gap: 1rem;
+            align-items: center;
+        }
+
+        .stat-item {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            background: rgba(233, 69, 96, 0.1);
+            padding: 0.5rem 1rem;
+            border-radius: 25px;
+            font-weight: 600;
+            color: #e94560;
+            border: 1px solid rgba(233, 69, 96, 0.3);
+        }
+
+        .stat-item::before {
+            font-size: 1.2rem;
+        }
+
+        .coins::before {
+            content: "💰";
+        }
+
+        .level::before {
+            content: "🏆";
+        }
+
+        .streak::before {
+            content: "🔥";
+        }
+
+        .main-container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 1rem;
+            display: grid;
+            grid-template-columns: 1fr 400px;
+            gap: 1rem;
+            min-height: calc(100vh - 100px);
+        }
+
+        .game-area {
+            background: rgba(0, 0, 0, 0.8);
+            border-radius: 15px;
+            padding: 1rem;
+            box-shadow: 0 10px 30px rgba(233, 69, 96, 0.2);
+            position: relative;
+            overflow: hidden;
+            border: 2px solid rgba(233, 69, 96, 0.3);
+        }
+
+        .game-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1rem;
+            padding-bottom: 1rem;
+            border-bottom: 2px solid rgba(233, 69, 96, 0.3);
+        }
+
+        .room-title {
+            font-size: 1.5rem;
+            font-weight: bold;
+            color: #e94560;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .room-counter {
+            display: flex;
+            gap: 0.5rem;
+            align-items: center;
+            background: rgba(233, 69, 96, 0.1);
+            padding: 0.5rem 1rem;
+            border-radius: 25px;
+            font-weight: 600;
+            color: #e94560;
+            border: 1px solid rgba(233, 69, 96, 0.3);
+        }
+
+        .maze-grid {
+            display: grid;
+            grid-template-columns: repeat(10, 1fr);
+            gap: 2px;
+            background: #0f0f23;
+            padding: 10px;
+            border-radius: 10px;
+            margin-bottom: 1rem;
+            aspect-ratio: 1;
+            max-height: 500px;
+            border: 2px solid rgba(233, 69, 96, 0.3);
+        }
+
+        .maze-cell {
+            background: #1a1a2e;
+            border-radius: 4px;
+            position: relative;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.2rem;
+            transition: all 0.3s ease;
+            cursor: pointer;
+            border: 1px solid rgba(233, 69, 96, 0.1);
+        }
+
+        .maze-cell.start {
+            background: #0f3460;
+            border: 2px solid #e94560;
+        }
+
+        .maze-cell.goal {
+            background: #0f3460;
+            border: 2px solid #00d4aa;
+        }
+
+        .maze-cell.wall {
+            background: #e94560;
+        }
+
+        .maze-cell.trap {
+            background: #ff6b6b;
+            animation: pulse 2s infinite;
+        }
+
+        .maze-cell.key {
+            background: #ffd93d;
+            color: #1a1a2e;
+        }
+
+        .maze-cell.path {
+            background: #00d4aa;
+        }
+
+        .character {
+            position: absolute;
+            font-size: 1.5rem;
+            transition: all 0.5s ease;
+            z-index: 10;
+            filter: drop-shadow(0 0 5px #e94560);
+        }
+
+        .control-panel {
+            background: rgba(0, 0, 0, 0.8);
+            border-radius: 15px;
+            padding: 1rem;
+            box-shadow: 0 10px 30px rgba(233, 69, 96, 0.2);
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+            border: 2px solid rgba(233, 69, 96, 0.3);
+        }
+
+        .action-buttons {
+            display: flex;
+            gap: 0.5rem;
+            flex-direction: column;
+            margin-bottom: 1rem;
+            padding-bottom: 1rem;
+            border-bottom: 2px solid rgba(233, 69, 96, 0.3);
+        }
+
+        .btn {
+            padding: 0.75rem 1.5rem;
+            border: none;
+            border-radius: 8px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-size: 1rem;
+            font-family: 'Courier New', monospace;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #e94560, #c73650);
+            color: white;
+            box-shadow: 0 4px 15px rgba(233, 69, 96, 0.3);
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(233, 69, 96, 0.4);
+        }
+
+        .btn-secondary {
+            background: rgba(233, 69, 96, 0.1);
+            color: #e94560;
+            border: 1px solid rgba(233, 69, 96, 0.3);
+        }
+
+        .btn-secondary:hover {
+            background: rgba(233, 69, 96, 0.2);
+        }
+
+        .btn-success {
+            background: linear-gradient(135deg, #00d4aa, #00b894);
+            color: white;
+            box-shadow: 0 4px 15px rgba(0, 212, 170, 0.3);
+        }
+
+        .btn-success:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(0, 212, 170, 0.4);
+        }
+
+        .code-editor {
+            background: #0f0f23;
+            border-radius: 10px;
+            padding: 1rem;
+            border: 2px solid rgba(233, 69, 96, 0.3);
+            font-family: 'Courier New', monospace;
+        }
+
+        .editor-title {
+            font-weight: bold;
+            margin-bottom: 1rem;
+            color: #e94560;
+            text-align: center;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+        }
+
+        .editor-title::before {
+            content: "⚡";
+            font-size: 1.2rem;
+        }
+
+        .code-textarea {
+            width: 100%;
+            height: 300px;
+            background: #1a1a2e;
+            color: #e94560;
+            border: 1px solid rgba(233, 69, 96, 0.3);
+            border-radius: 8px;
+            padding: 1rem;
+            font-family: 'Courier New', monospace;
+            font-size: 14px;
+            line-height: 1.5;
+            resize: vertical;
+            outline: none;
+        }
+
+        .code-textarea:focus {
+            border-color: #e94560;
+            box-shadow: 0 0 10px rgba(233, 69, 96, 0.3);
+        }
+
+        .code-textarea::placeholder {
+            color: rgba(233, 69, 96, 0.5);
+        }
+
+        .syntax-help {
+            background: rgba(233, 69, 96, 0.1);
+            border-radius: 10px;
+            padding: 1rem;
+            border: 2px dashed rgba(233, 69, 96, 0.3);
+            margin-top: 1rem;
+        }
+
+        .help-title {
+            font-weight: bold;
+            margin-bottom: 0.5rem;
+            color: #e94560;
+            text-align: center;
+        }
+
+        .help-commands {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 0.5rem;
+            font-size: 0.9rem;
+        }
+
+        .command-item {
+            background: rgba(233, 69, 96, 0.1);
+            padding: 0.5rem;
+            border-radius: 5px;
+            border: 1px solid rgba(233, 69, 96, 0.2);
+            font-family: 'Courier New', monospace;
+        }
+
+        .command-name {
+            color: #00d4aa;
+            font-weight: bold;
+        }
+
+        .command-desc {
+            color: rgba(233, 69, 96, 0.8);
+            font-size: 0.8rem;
+        }
+
+        .toast-container {
+            position: fixed;
+            top: 100px;
+            right: 20px;
+            z-index: 2000;
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+        }
+
+        .toast {
+            background: linear-gradient(135deg, #e94560, #c73650);
+            color: white;
+            padding: 1rem 1.5rem;
+            border-radius: 10px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+            animation: slideInRight 0.5s ease, fadeOut 0.5s ease 2.5s forwards;
+            font-weight: 600;
+            max-width: 300px;
+            font-family: 'Courier New', monospace;
+        }
+
+        .toast.error {
+            background: linear-gradient(135deg, #ff6b6b, #ee5a52);
+        }
+
+        .toast.success {
+            background: linear-gradient(135deg, #00d4aa, #00b894);
+        }
+
+        .toast.warning {
+            background: linear-gradient(135deg, #ffd93d, #fdcb6e);
+            color: #1a1a2e;
+        }
+
+        @keyframes slideInRight {
+            from {
+                opacity: 0;
+                transform: translateX(100px);
+            }
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+
+        @keyframes fadeOut {
+            to {
+                opacity: 0;
+                transform: translateX(100px);
+            }
+        }
+
+        @keyframes pulse {
+            0% {
+                transform: scale(1);
+            }
+            50% {
+                transform: scale(1.05);
+            }
+            100% {
+                transform: scale(1);
+            }
+        }
+
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-5px); }
+            75% { transform: translateX(5px); }
+        }
+
+        .shake {
+            animation: shake 0.5s ease-in-out;
+        }
+
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.9);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 3000;
+            opacity: 0;
+            visibility: hidden;
+            transition: all 0.3s ease;
+        }
+
+        .modal-overlay.show {
+            opacity: 1;
+            visibility: visible;
+        }
+
+        .modal {
+            background: rgba(0, 0, 0, 0.95);
+            border-radius: 20px;
+            padding: 2rem;
+            max-width: 500px;
+            width: 90%;
+            text-align: center;
+            transform: scale(0.8);
+            transition: transform 0.3s ease;
+            border: 2px solid rgba(233, 69, 96, 0.3);
+        }
+
+        .modal-overlay.show .modal {
+            transform: scale(1);
+        }
+
+        .modal-icon {
+            font-size: 4rem;
+            margin-bottom: 1rem;
+        }
+
+        .modal-title {
+            font-size: 2rem;
+            font-weight: bold;
+            color: #e94560;
+            margin-bottom: 1rem;
+        }
+
+        .modal-message {
+            color: rgba(233, 69, 96, 0.8);
+            margin-bottom: 2rem;
+            line-height: 1.6;
+        }
+
+        .modal-buttons {
+            display: flex;
+            gap: 1rem;
+            justify-content: center;
+        }
+
+        @media (max-width: 1024px) {
+            .main-container {
+                grid-template-columns: 1fr;
+                grid-template-rows: auto auto;
+            }
+            
+            .control-panel {
+                order: 2;
+            }
+            
+            .game-area {
+                order: 1;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .header-content {
+                flex-direction: column;
+                gap: 1rem;
+            }
+            
+            .stats {
+                justify-content: center;
+            }
+            
+            .main-container {
+                padding: 0.5rem;
+            }
+            
+            .maze-grid {
+                grid-template-columns: repeat(8, 1fr);
+                gap: 1px;
+                padding: 5px;
+            }
+            
+            .help-commands {
+                grid-template-columns: 1fr;
+            }
+            
+            .action-buttons {
+                flex-direction: row;
+            }
+            
+            .btn {
+                flex: 1;
+                font-size: 0.9rem;
+                padding: 0.6rem 1rem;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .maze-grid {
+                grid-template-columns: repeat(6, 1fr);
+            }
+            
+            .room-title {
+                font-size: 1.2rem;
+            }
+            
+            .logo {
+                font-size: 1.2rem;
+            }
+            
+            .stat-item {
+                padding: 0.4rem 0.8rem;
+                font-size: 0.9rem;
+            }
+            
+            .toast-container {
+                right: 10px;
+                left: 10px;
+            }
+            
+            .toast {
+                max-width: none;
+            }
+            
+            .modal {
+                padding: 1.5rem;
+            }
+            
+            .modal-title {
+                font-size: 1.5rem;
+            }
+            
+            .modal-buttons {
+                flex-direction: column;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Header -->
+    <header class="header">
+        <div class="header-content">
+            <div class="logo">SyntaxSurvivor</div>
+            <div class="stats">
+                <div class="stat-item coins">
+                    <span id="coinCount">0</span>
+                </div>
+                <div class="stat-item level">
+                    Room <span id="currentRoom">1</span>
+                </div>
+                <div class="stat-item streak">
+                    <span id="streakCount">0</span>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Container -->
+    <div class="main-container">
+        <!-- Game Area -->
+        <div class="game-area">
+            <div class="game-header">
+                <div class="room-title">🏰 Room 1: First Steps</div>
+                <div class="room-counter">
+                    Concept: <span id="currentConcept">Sequencing</span>
+                </div>
+            </div>
+            
+            <div class="maze-grid" id="mazeGrid">
+                <!-- Maze cells will be generated by JavaScript -->
+            </div>
+        </div>
+
+        <!-- Control Panel -->
+        <div class="control-panel">
+            <!-- Action Buttons -->
+            <div class="action-buttons">
+                <button class="btn btn-primary" id="runCode">▶️ Run Code</button>
+                <button class="btn btn-secondary" id="clearCode">🗑️ Clear</button>
+                <button class="btn btn-success" id="nextRoom" style="display: none;">Next Room →</button>
+            </div>
+
+            <!-- Code Editor -->
+            <div class="code-editor">
+                <div class="editor-title">Code Editor</div>
+                <textarea class="code-textarea" id="codeTextarea" placeholder="// Write your code here to escape the maze!
+// Example:
+moveForward();
+moveForward();
+turnRight();
+moveForward();"></textarea>
+            </div>
+
+            <!-- Syntax Help -->
+            <div class="syntax-help">
+                <div class="help-title">Available Commands</div>
+                <div class="help-commands">
+                    <div class="command-item">
+                        <div class="command-name">moveForward()</div>
+                        <div class="command-desc">Move one step forward</div>
+                    </div>
+                    <div class="command-item">
+                        <div class="command-name">turnLeft()</div>
+                        <div class="command-desc">Turn 90° left</div>
+                    </div>
+                    <div class="command-item">
+                        <div class="command-name">turnRight()</div>
+                        <div class="command-desc">Turn 90° right</div>
+                    </div>
+                    <div class="command-item">
+                        <div class="command-name">jump()</div>
+                        <div class="command-desc">Jump over traps</div>
+                    </div>
+                    <div class="command-item">
+                        <div class="command-name">collectKey()</div>
+                        <div class="command-desc">Collect a key</div>
+                    </div>
+                    <div class="command-item">
+                        <div class="command-name">if (condition)</div>
+                        <div class="command-desc">Conditional logic</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast Container -->
+    <div class="toast-container" id="toastContainer"></div>
+
+    <!-- Room Complete Modal -->
+    <div class="modal-overlay" id="roomCompleteModal">
+        <div class="modal">
+            <div class="modal-icon">🏆</div>
+            <div class="modal-title">Room Escaped!</div>
+            <div class="modal-message" id="modalMessage">
+                Excellent! You've escaped using your coding skills.
+            </div>
+            <div class="modal-buttons">
+                <button class="btn btn-primary" id="continueBtn">Continue</button>
+                <button class="btn btn-secondary" id="retryBtn">Retry</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        class SyntaxSurvivorGame {
+            constructor() {
+                this.currentRoom = 1;
+                this.coins = 0;
+                this.streak = 0;
+                this.character = { x: 0, y: 0, direction: 0 }; // 0: right, 1: down, 2: left, 3: up
+                this.rooms = this.initializeRooms();
+                this.isRunning = false;
+                this.motivationalMessages = this.initializeMotivationalMessages();
+                
+                this.initializeGame();
+                this.setupEventListeners();
+                this.loadRoom(this.currentRoom);
+            }
+
+            initializeRooms() {
+                return {
+                    1: {
+                        title: "First Steps",
+                        concept: "Sequencing",
+                        maze: [
+                            ['start', 'path', 'path', 'path', 'path', 'path', 'path', 'goal'],
+                            ['wall', 'wall', 'wall', 'wall', 'wall', 'wall', 'wall', 'wall'],
+                            ['wall', 'wall', 'wall', 'wall', 'wall', 'wall', 'wall', 'wall'],
+                            ['wall', 'wall', 'wall', 'wall', 'wall', 'wall', 'wall', 'wall'],
+                            ['wall', 'wall', 'wall', 'wall', 'wall', 'wall', 'wall', 'wall'],
+                            ['wall', 'wall', 'wall', 'wall', 'wall', 'wall', 'wall', 'wall'],
+                            ['wall', 'wall', 'wall', 'wall', 'wall', 'wall', 'wall', 'wall'],
+                            ['wall', 'wall', 'wall', 'wall', 'wall', 'wall', 'wall', 'wall']
+                        ],
+                        startPos: { x: 0, y: 0 },
+                        goalPos: { x: 7, y: 0 },
+                        description: "Use moveForward() to reach the goal!"
+                    },
+                    2: {
+                        title: "Turn Around",
+                        concept: "Sequencing",
+                        maze: [
+                            ['start', 'path', 'path', 'path', 'path', 'path', 'path', 'path'],
+                            ['wall', 'wall', 'wall', 'wall', 'wall', 'wall', 'wall', 'wall'],
+                            ['wall', 'wall', 'wall', 'wall', 'wall', 'wall', 'wall', 'wall'],
+                            ['wall', 'wall', 'wall', 'wall', 'wall', 'wall', 'wall', 'wall'],
+                            ['wall', 'wall', 'wall', 'wall', 'wall', 'wall', 'wall', 'wall'],
+                            ['wall', 'wall', 'wall', 'wall', 'wall', 'wall', 'wall', 'wall'],
+                            ['wall', 'wall', 'wall', 'wall', 'wall', 'wall', 'wall', 'wall'],
+                            ['path', 'path', 'path', 'path', 'path', 'path', 'path', 'goal']
+                        ],
+                        startPos: { x: 0, y: 0 },
+                        goalPos: { x: 7, y: 7 },
+                        description: "Use turnLeft() or turnRight() to navigate!"
+                    },
+                    3: {
+                        title: "Trap Avoidance",
+                        concept: "Conditions",
+                        maze: [
+                            ['start', 'path', 'trap', 'path', 'path', 'path', 'path', 'goal'],
+                            ['wall', 'wall', 'wall', 'wall', 'wall', 'wall', 'wall', 'wall'],
+                            ['wall', 'wall', 'wall', 'wall', 'wall', 'wall', 'wall', 'wall'],
+                            ['wall', 'wall', 'wall', 'wall', 'wall', 'wall', 'wall', 'wall'],
+                            ['wall', 'wall', 'wall', 'wall', 'wall', 'wall', 'wall', 'wall'],
+                            ['wall', 'wall', 'wall', 'wall', 'wall', 'wall', 'wall', 'wall'],
+                            ['wall', 'wall', 'wall', 'wall', 'wall', 'wall', 'wall', 'wall'],
+                            ['wall', 'wall', 'wall', 'wall', 'wall', 'wall', 'wall', 'wall']
+                        ],
+                        startPos: { x: 0, y: 0 },
+                        goalPos: { x: 7, y: 0 },
+                        description: "Use if (trapAhead()) { jump(); } to avoid traps!"
+                    }
+                };
+            }
+
+            initializeMotivationalMessages() {
+                return {
+                    success: [
+                        "Syntax master! 💻", "Code executed perfectly! ⚡", "You escaped! 🏆",
+                        "Loop unlocked! 🔁", "Condition pro! ❓", "Function wizard! 🧠",
+                        "Debug champion! 🐛", "Algorithm ace! 📊", "Logic legend! 🧩", "Code warrior! ⚔️"
+                    ],
+                    error: [
+                        "Syntax error! Check your code! 🔍", "Invalid move! Try again! 🔄",
+                        "Debug time! Fix the bug! 🐛", "Almost there! Keep coding! 💪",
+                        "Logic error! Think step by step! 🧠", "Try a different approach! 💡"
+                    ]
+                };
+            }
+
+            initializeGame() {
+                this.updateUI();
+            }
+
+            setupEventListeners() {
+                document.getElementById('runCode').addEventListener('click', () => this.runCode());
+                document.getElementById('clearCode').addEventListener('click', () => this.clearCode());
+                document.getElementById('nextRoom').addEventListener('click', () => this.nextRoom());
+                document.getElementById('continueBtn').addEventListener('click', () => this.nextRoom());
+                document.getElementById('retryBtn').addEventListener('click', () => this.retryRoom());
+            }
+
+            generateMaze() {
+                const grid = document.getElementById('mazeGrid');
+                grid.innerHTML = '';
+                
+                const room = this.rooms[this.currentRoom];
+                const mazeSize = room.maze.length;
+                
+                grid.style.gridTemplateColumns = `repeat(${mazeSize}, 1fr)`;
+                
+                for (let y = 0; y < mazeSize; y++) {
+                    for (let x = 0; x < mazeSize; x++) {
+                        const cell = document.createElement('div');
+                        cell.className = `maze-cell ${room.maze[y][x]}`;
+                        cell.dataset.x = x;
+                        cell.dataset.y = y;
+                        
+                        if (room.maze[y][x] === 'trap') {
+                            cell.innerHTML = '💀';
+                        } else if (room.maze[y][x] === 'key') {
+                            cell.innerHTML = '🗝️';
+                        } else if (room.maze[y][x] === 'goal') {
+                            cell.innerHTML = '🏁';
+                        }
+                        
+                        grid.appendChild(cell);
+                    }
+                }
+                
+                this.placeCharacter();
+            }
+
+            placeCharacter() {
+                const room = this.rooms[this.currentRoom];
+                this.character = { ...room.startPos, direction: 0 };
+                
+                document.querySelectorAll('.character').forEach(char => char.remove());
+                
+                const startCell = document.querySelector(`[data-x="${room.startPos.x}"][data-y="${room.startPos.y}"]`);
+                if (startCell) {
+                    const character = document.createElement('div');
+                    character.className = 'character';
+                    character.innerHTML = '🤖';
+                    character.style.transform = `rotate(${this.character.direction * 90}deg)`;
+                    startCell.appendChild(character);
+                }
+            }
+
+            async runCode() {
+                if (this.isRunning) return;
+                
+                this.isRunning = true;
+                document.getElementById('runCode').disabled = true;
+                
+                try {
+                    const code = document.getElementById('codeTextarea').value;
+                    await this.executeCode(code);
+                    this.checkRoomComplete();
+                } catch (error) {
+                    this.showToast(error.message, 'error');
+                } finally {
+                    this.isRunning = false;
+                    document.getElementById('runCode').disabled = false;
+                }
+            }
+
+            async executeCode(code) {
+                const lines = code.split('\n').filter(line => line.trim());
+                
+                for (const line of lines) {
+                    const trimmedLine = line.trim();
+                    if (trimmedLine.startsWith('//') || trimmedLine === '') continue;
+                    
+                    await this.executeLine(trimmedLine);
+                    await this.delay(800);
+                }
+            }
+
+            async executeLine(line) {
+                const room = this.rooms[this.currentRoom];
+                const mazeSize = room.maze.length;
+                
+                if (line.includes('moveForward()')) {
+                    const newPos = this.getNewPosition();
+                    if (this.isValidPosition(newPos, mazeSize) && room.maze[newPos.y][newPos.x] !== 'wall') {
+                        this.moveCharacter(newPos);
+                    } else {
+                        throw new Error('Cannot move there!');
+                    }
+                } else if (line.includes('turnLeft()')) {
+                    this.character.direction = (this.character.direction + 3) % 4;
+                    this.updateCharacterDirection();
+                } else if (line.includes('turnRight()')) {
+                    this.character.direction = (this.character.direction + 1) % 4;
+                    this.updateCharacterDirection();
+                } else if (line.includes('jump()')) {
+                    const newPos = this.getNewPosition();
+                    if (this.isValidPosition(newPos, mazeSize)) {
+                        this.moveCharacter(newPos);
+                    } else {
+                        throw new Error('Cannot jump there!');
+                    }
+                } else if (line.includes('collectKey()')) {
+                    const newPos = this.getNewPosition();
+                    if (this.isValidPosition(newPos, mazeSize) && room.maze[newPos.y][newPos.x] === 'key') {
+                        this.collectKey(newPos);
+                        this.moveCharacter(newPos);
+                    } else {
+                        throw new Error('No key to collect!');
+                    }
+                }
+            }
+
+            getNewPosition() {
+                const directions = [
+                    { x: 1, y: 0 },  // right
+                    { x: 0, y: 1 },  // down
+                    { x: -1, y: 0 }, // left
+                    { x: 0, y: -1 }  // up
+                ];
+                
+                const dir = directions[this.character.direction];
+                return {
+                    x: this.character.x + dir.x,
+                    y: this.character.y + dir.y
+                };
+            }
+
+            isValidPosition(pos, mazeSize) {
+                return pos.x >= 0 && pos.x < mazeSize && pos.y >= 0 && pos.y < mazeSize;
+            }
+
+            moveCharacter(newPos) {
+                document.querySelectorAll('.character').forEach(char => char.remove());
+                
+                this.character.x = newPos.x;
+                this.character.y = newPos.y;
+                
+                const newCell = document.querySelector(`[data-x="${newPos.x}"][data-y="${newPos.y}"]`);
+                if (newCell) {
+                    const character = document.createElement('div');
+                    character.className = 'character';
+                    character.innerHTML = '🤖';
+                    character.style.transform = `rotate(${this.character.direction * 90}deg)`;
+                    newCell.appendChild(character);
+                }
+            }
+
+            updateCharacterDirection() {
+                const character = document.querySelector('.character');
+                if (character) {
+                    character.style.transform = `rotate(${this.character.direction * 90}deg)`;
+                }
+            }
+
+            collectKey(pos) {
+                const cell = document.querySelector(`[data-x="${pos.x}"][data-y="${pos.y}"]`);
+                if (cell) {
+                    cell.innerHTML = '';
+                    cell.classList.remove('key');
+                    cell.classList.add('path');
+                    this.coins += 10;
+                    this.showToast('🗝️ Key collected! +10 coins', 'success');
+                    this.updateUI();
+                }
+            }
+
+            checkRoomComplete() {
+                const room = this.rooms[this.currentRoom];
+                if (this.character.x === room.goalPos.x && this.character.y === room.goalPos.y) {
+                    this.completeRoom();
+                }
+            }
+
+            completeRoom() {
+                const coinsEarned = 50 + (this.streak * 10);
+                this.coins += coinsEarned;
+                this.streak++;
+                
+                const messages = this.motivationalMessages.success;
+                const randomMessage = messages[Math.floor(Math.random() * messages.length)];
+                this.showToast(`${randomMessage} +${coinsEarned} coins`, 'success');
+                
+                document.getElementById('nextRoom').style.display = 'block';
+                
+                setTimeout(() => {
+                    this.showRoomCompleteModal(coinsEarned);
+                }, 1000);
+                
+                this.updateUI();
+            }
+
+            showRoomCompleteModal(coinsEarned) {
+                const modal = document.getElementById('roomCompleteModal');
+                const message = document.getElementById('modalMessage');
+                
+                message.innerHTML = `
+                    Excellent! You've escaped Room ${this.currentRoom} using your coding skills.<br><br>
+                    <strong>Coins earned: ${coinsEarned}</strong><br>
+                    <strong>Streak: ${this.streak} rooms</strong>
+                `;
+                
+                modal.classList.add('show');
+            }
+
+            nextRoom() {
+                this.currentRoom++;
+                if (this.rooms[this.currentRoom]) {
+                    this.loadRoom(this.currentRoom);
+                    document.getElementById('nextRoom').style.display = 'none';
+                    document.getElementById('roomCompleteModal').classList.remove('show');
+                } else {
+                    this.showToast('🎊 Congratulations! You completed all rooms!', 'success');
+                }
+            }
+
+            retryRoom() {
+                document.getElementById('roomCompleteModal').classList.remove('show');
+                this.loadRoom(this.currentRoom);
+            }
+
+            loadRoom(roomNumber) {
+                this.currentRoom = roomNumber;
+                const room = this.rooms[roomNumber];
+                
+                document.getElementById('roomTitle').textContent = `🏰 Room ${roomNumber}: ${room.title}`;
+                document.getElementById('currentConcept').textContent = room.concept;
+                document.getElementById('currentRoom').textContent = roomNumber;
+                
+                this.generateMaze();
+                this.clearCode();
+                
+                this.updateUI();
+            }
+
+            clearCode() {
+                document.getElementById('codeTextarea').value = '';
+            }
+
+            showToast(message, type = 'success') {
+                const toastContainer = document.getElementById('toastContainer');
+                const toast = document.createElement('div');
+                toast.className = `toast ${type}`;
+                toast.textContent = message;
+                
+                toastContainer.appendChild(toast);
+                
+                setTimeout(() => {
+                    toast.remove();
+                }, 3000);
+            }
+
+            updateUI() {
+                document.getElementById('coinCount').textContent = this.coins;
+                document.getElementById('streakCount').textContent = this.streak;
+            }
+
+            delay(ms) {
+                return new Promise(resolve => setTimeout(resolve, ms));
+            }
+        }
+
+        // Initialize game when page loads
+        let game;
+        document.addEventListener('DOMContentLoaded', () => {
+            game = new SyntaxSurvivorGame();
+        });
+    </script>
+</body>
+</html>

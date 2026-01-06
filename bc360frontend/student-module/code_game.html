@@ -1,0 +1,1158 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CodeQuest: Drag, Drop & Debug!</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        /* Header */
+        .header {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            padding: 1rem;
+            box-shadow: 0 2px 20px rgba(0, 0, 0, 0.1);
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+        }
+
+        .header-content {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        .logo {
+            font-size: 1.5rem;
+            font-weight: bold;
+            color: #4a5568;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .logo::before {
+            content: "🤖";
+            font-size: 2rem;
+        }
+
+        .stats {
+            display: flex;
+            gap: 1rem;
+            align-items: center;
+        }
+
+        .stat-item {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            background: #f7fafc;
+            padding: 0.5rem 1rem;
+            border-radius: 25px;
+            font-weight: 600;
+            color: #2d3748;
+        }
+
+        .stat-item::before {
+            font-size: 1.2rem;
+        }
+
+        .coins::before {
+            content: "💰";
+        }
+
+        .level::before {
+            content: "⭐";
+        }
+
+        /* Main Container */
+        .main-container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 1rem;
+            display: grid;
+            grid-template-columns: 1fr 300px;
+            gap: 1rem;
+            min-height: calc(100vh - 100px);
+        }
+
+        /* Game Area */
+        .game-area {
+            background: white;
+            border-radius: 15px;
+            padding: 1rem;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .game-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1rem;
+            padding-bottom: 1rem;
+            border-bottom: 2px solid #e2e8f0;
+        }
+
+        .level-title {
+            font-size: 1.5rem;
+            font-weight: bold;
+            color: #2d3748;
+        }
+
+        .level-progress {
+            display: flex;
+            gap: 0.5rem;
+            align-items: center;
+        }
+
+        .progress-bar {
+            width: 100px;
+            height: 8px;
+            background: #e2e8f0;
+            border-radius: 4px;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #48bb78, #38a169);
+            width: 0%;
+            transition: width 0.3s ease;
+        }
+
+        /* Game Grid */
+        .game-grid {
+            display: grid;
+            grid-template-columns: repeat(8, 1fr);
+            gap: 2px;
+            background: #2d3748;
+            padding: 10px;
+            border-radius: 10px;
+            margin-bottom: 1rem;
+            aspect-ratio: 1;
+            max-height: 500px;
+        }
+
+        .grid-cell {
+            background: #4a5568;
+            border-radius: 4px;
+            position: relative;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+
+        .grid-cell.start {
+            background: #48bb78;
+        }
+
+        .grid-cell.goal {
+            background: #ed8936;
+        }
+
+        .grid-cell.obstacle {
+            background: #e53e3e;
+        }
+
+        .grid-cell.gem {
+            background: #9f7aea;
+        }
+
+        .grid-cell.path {
+            background: #68d391;
+        }
+
+        .character {
+            position: absolute;
+            font-size: 2rem;
+            transition: all 0.5s ease;
+            z-index: 10;
+        }
+
+        /* Control Panel */
+        .control-panel {
+            background: white;
+            border-radius: 15px;
+            padding: 1rem;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+        }
+
+        .block-palette {
+            background: #f7fafc;
+            border-radius: 10px;
+            padding: 1rem;
+            border: 2px dashed #cbd5e0;
+        }
+
+        .palette-title {
+            font-weight: bold;
+            margin-bottom: 1rem;
+            color: #2d3748;
+            text-align: center;
+        }
+
+        .blocks-container {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 0.5rem;
+        }
+
+        .code-block {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+            padding: 0.75rem;
+            border-radius: 8px;
+            cursor: grab;
+            font-weight: 600;
+            text-align: center;
+            transition: all 0.3s ease;
+            user-select: none;
+            font-size: 0.9rem;
+            border: none;
+            box-shadow: 0 4px 15px rgba(102, 126, 234, 0.3);
+        }
+
+        .code-block:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(102, 126, 234, 0.4);
+        }
+
+        .code-block:active {
+            cursor: grabbing;
+            transform: scale(0.95);
+        }
+
+        .code-block.dragging {
+            opacity: 0.5;
+            transform: rotate(5deg);
+        }
+
+        /* Workspace */
+        .workspace {
+            background: #f7fafc;
+            border-radius: 10px;
+            padding: 1rem;
+            min-height: 200px;
+            border: 2px dashed #cbd5e0;
+            position: relative;
+        }
+
+        .workspace-title {
+            font-weight: bold;
+            margin-bottom: 1rem;
+            color: #2d3748;
+            text-align: center;
+        }
+
+        .workspace-content {
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+            min-height: 150px;
+        }
+
+        .workspace-block {
+            background: linear-gradient(135deg, #48bb78, #38a169);
+            color: white;
+            padding: 0.75rem;
+            border-radius: 8px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-weight: 600;
+            box-shadow: 0 2px 10px rgba(72, 187, 120, 0.3);
+            animation: slideIn 0.3s ease;
+        }
+
+        .workspace-block .remove-btn {
+            background: rgba(255, 255, 255, 0.2);
+            border: none;
+            color: white;
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            cursor: pointer;
+            font-size: 0.8rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .workspace-block .remove-btn:hover {
+            background: rgba(255, 255, 255, 0.3);
+        }
+
+        /* Action Buttons */
+        .action-buttons {
+            display: flex;
+            gap: 0.5rem;
+            flex-direction: column;
+            margin-bottom: 1rem;
+            padding-bottom: 1rem;
+            border-bottom: 2px solid #e2e8f0;
+        }
+
+        .btn {
+            padding: 0.75rem 1.5rem;
+            border: none;
+            border-radius: 8px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-size: 1rem;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+            box-shadow: 0 4px 15px rgba(102, 126, 234, 0.3);
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(102, 126, 234, 0.4);
+        }
+
+        .btn-secondary {
+            background: #e2e8f0;
+            color: #4a5568;
+        }
+
+        .btn-secondary:hover {
+            background: #cbd5e0;
+        }
+
+        .btn-success {
+            background: linear-gradient(135deg, #48bb78, #38a169);
+            color: white;
+            box-shadow: 0 4px 15px rgba(72, 187, 120, 0.3);
+        }
+
+        .btn-success:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(72, 187, 120, 0.4);
+        }
+
+        /* Toast Messages */
+        .toast-container {
+            position: fixed;
+            top: 100px;
+            right: 20px;
+            z-index: 2000;
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+        }
+
+        .toast {
+            background: linear-gradient(135deg, #48bb78, #38a169);
+            color: white;
+            padding: 1rem 1.5rem;
+            border-radius: 10px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+            animation: slideInRight 0.5s ease, fadeOut 0.5s ease 2.5s forwards;
+            font-weight: 600;
+            max-width: 300px;
+        }
+
+        .toast.error {
+            background: linear-gradient(135deg, #e53e3e, #c53030);
+        }
+
+        .toast.warning {
+            background: linear-gradient(135deg, #ed8936, #dd6b20);
+        }
+
+        /* Animations */
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateX(-20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+
+        @keyframes slideInRight {
+            from {
+                opacity: 0;
+                transform: translateX(100px);
+            }
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+
+        @keyframes fadeOut {
+            to {
+                opacity: 0;
+                transform: translateX(100px);
+            }
+        }
+
+        @keyframes bounce {
+            0%, 20%, 50%, 80%, 100% {
+                transform: translateY(0);
+            }
+            40% {
+                transform: translateY(-10px);
+            }
+            60% {
+                transform: translateY(-5px);
+            }
+        }
+
+        @keyframes pulse {
+            0% {
+                transform: scale(1);
+            }
+            50% {
+                transform: scale(1.05);
+            }
+            100% {
+                transform: scale(1);
+            }
+        }
+
+        .bounce {
+            animation: bounce 1s;
+        }
+
+        .pulse {
+            animation: pulse 0.5s;
+        }
+
+        /* Responsive Design */
+        @media (max-width: 1024px) {
+            .main-container {
+                grid-template-columns: 1fr;
+                grid-template-rows: auto auto;
+            }
+            
+            .control-panel {
+                order: 2;
+            }
+            
+            .game-area {
+                order: 1;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .header-content {
+                flex-direction: column;
+                gap: 1rem;
+            }
+            
+            .stats {
+                justify-content: center;
+            }
+            
+            .main-container {
+                padding: 0.5rem;
+            }
+            
+            .game-grid {
+                grid-template-columns: repeat(6, 1fr);
+                gap: 1px;
+                padding: 5px;
+            }
+            
+            .blocks-container {
+                grid-template-columns: 1fr;
+            }
+            
+            .code-block {
+                font-size: 0.8rem;
+                padding: 0.5rem;
+            }
+            
+            .action-buttons {
+                flex-direction: row;
+            }
+            
+            .btn {
+                flex: 1;
+                font-size: 0.9rem;
+                padding: 0.6rem 1rem;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .game-grid {
+                grid-template-columns: repeat(5, 1fr);
+            }
+            
+            .level-title {
+                font-size: 1.2rem;
+            }
+            
+            .logo {
+                font-size: 1.2rem;
+            }
+            
+            .stat-item {
+                padding: 0.4rem 0.8rem;
+                font-size: 0.9rem;
+            }
+            
+            .toast-container {
+                right: 10px;
+                left: 10px;
+            }
+            
+            .toast {
+                max-width: none;
+            }
+        }
+
+        /* Drag and Drop States */
+        .workspace.drag-over {
+            border-color: #667eea;
+            background: rgba(102, 126, 234, 0.1);
+        }
+
+        .grid-cell.highlight {
+            background: #fef5e7 !important;
+            box-shadow: 0 0 10px rgba(237, 137, 54, 0.5);
+        }
+
+        /* Level Complete Modal */
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.8);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 3000;
+            opacity: 0;
+            visibility: hidden;
+            transition: all 0.3s ease;
+        }
+
+        .modal-overlay.show {
+            opacity: 1;
+            visibility: visible;
+        }
+
+        .modal {
+            background: white;
+            border-radius: 20px;
+            padding: 2rem;
+            max-width: 500px;
+            width: 90%;
+            text-align: center;
+            transform: scale(0.8);
+            transition: transform 0.3s ease;
+        }
+
+        .modal-overlay.show .modal {
+            transform: scale(1);
+        }
+
+        .modal-icon {
+            font-size: 4rem;
+            margin-bottom: 1rem;
+        }
+
+        .modal-title {
+            font-size: 2rem;
+            font-weight: bold;
+            color: #2d3748;
+            margin-bottom: 1rem;
+        }
+
+        .modal-message {
+            color: #4a5568;
+            margin-bottom: 2rem;
+            line-height: 1.6;
+        }
+
+        .modal-buttons {
+            display: flex;
+            gap: 1rem;
+            justify-content: center;
+        }
+
+        @media (max-width: 480px) {
+            .modal {
+                padding: 1.5rem;
+            }
+            
+            .modal-title {
+                font-size: 1.5rem;
+            }
+            
+            .modal-buttons {
+                flex-direction: column;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Header -->
+    <header class="header">
+        <div class="header-content">
+            <div class="logo">CodeQuest</div>
+            <div class="stats">
+                <div class="stat-item coins">
+                    <span id="coinCount">0</span>
+                </div>
+                <div class="stat-item level">
+                    Level <span id="currentLevel">1</span>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Container -->
+    <div class="main-container">
+        <!-- Game Area -->
+        <div class="game-area">
+            <div class="game-header">
+                <div class="level-title" id="levelTitle">Level 1: First Steps</div>
+                <div class="level-progress">
+                    <div class="progress-bar">
+                        <div class="progress-fill" id="progressFill"></div>
+                    </div>
+                    <span id="progressText">0%</span>
+                </div>
+            </div>
+            
+            <div class="game-grid" id="gameGrid">
+                <!-- Grid cells will be generated by JavaScript -->
+            </div>
+        </div>
+
+        <!-- Control Panel -->
+        <div class="control-panel">
+            <!-- Action Buttons - Now at the top -->
+            <div class="action-buttons">
+                <button class="btn btn-primary" id="runCode">▶️ Run Code</button>
+                <button class="btn btn-secondary" id="clearCode">🗑️ Clear</button>
+                <button class="btn btn-success" id="nextLevel" style="display: none;">Next Level →</button>
+            </div>
+
+            <!-- Block Palette -->
+            <div class="block-palette">
+                <div class="palette-title">Code Blocks</div>
+                <div class="blocks-container">
+                    <div class="code-block" draggable="true" data-action="move">Move Forward</div>
+                    <div class="code-block" draggable="true" data-action="turnLeft">Turn Left</div>
+                    <div class="code-block" draggable="true" data-action="turnRight">Turn Right</div>
+                    <div class="code-block" draggable="true" data-action="jump">Jump</div>
+                    <div class="code-block" draggable="true" data-action="collect">Collect Gem</div>
+                    <div class="code-block" draggable="true" data-action="repeat">Repeat 3x</div>
+                </div>
+            </div>
+
+            <!-- Workspace -->
+            <div class="workspace" id="workspace">
+                <div class="workspace-title">Your Code</div>
+                <div class="workspace-content" id="workspaceContent">
+                    <div class="empty-workspace">Drag blocks here to build your code!</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast Container -->
+    <div class="toast-container" id="toastContainer"></div>
+
+    <!-- Level Complete Modal -->
+    <div class="modal-overlay" id="levelCompleteModal">
+        <div class="modal">
+            <div class="modal-icon">🎉</div>
+            <div class="modal-title">Level Complete!</div>
+            <div class="modal-message" id="modalMessage">
+                Great job! You've mastered the basics of programming logic.
+            </div>
+            <div class="modal-buttons">
+                <button class="btn btn-primary" id="continueBtn">Continue</button>
+                <button class="btn btn-secondary" id="retryBtn">Retry</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        class CodeQuestGame {
+            constructor() {
+                this.currentLevel = 1;
+                this.coins = 0;
+                this.character = { x: 0, y: 0, direction: 0 }; // 0: right, 1: down, 2: left, 3: up
+                this.levels = this.initializeLevels();
+                this.isRunning = false;
+                this.workspaceBlocks = [];
+                
+                this.initializeGame();
+                this.setupEventListeners();
+                this.loadLevel(this.currentLevel);
+            }
+
+            initializeLevels() {
+                return {
+                    1: {
+                        title: "First Steps",
+                        grid: [
+                            ['start', 'path', 'path', 'path', 'path', 'path', 'path', 'goal'],
+                            ['obstacle', 'obstacle', 'obstacle', 'obstacle', 'obstacle', 'obstacle', 'obstacle', 'obstacle'],
+                            ['obstacle', 'obstacle', 'obstacle', 'obstacle', 'obstacle', 'obstacle', 'obstacle', 'obstacle'],
+                            ['obstacle', 'obstacle', 'obstacle', 'obstacle', 'obstacle', 'obstacle', 'obstacle', 'obstacle'],
+                            ['obstacle', 'obstacle', 'obstacle', 'obstacle', 'obstacle', 'obstacle', 'obstacle', 'obstacle'],
+                            ['obstacle', 'obstacle', 'obstacle', 'obstacle', 'obstacle', 'obstacle', 'obstacle', 'obstacle'],
+                            ['obstacle', 'obstacle', 'obstacle', 'obstacle', 'obstacle', 'obstacle', 'obstacle', 'obstacle'],
+                            ['obstacle', 'obstacle', 'obstacle', 'obstacle', 'obstacle', 'obstacle', 'obstacle', 'obstacle']
+                        ],
+                        startPos: { x: 0, y: 0 },
+                        goalPos: { x: 7, y: 0 },
+                        description: "Move the robot to the goal using Move Forward blocks!"
+                    },
+                    2: {
+                        title: "Turn Around",
+                        grid: [
+                            ['start', 'path', 'path', 'path', 'path', 'path', 'path', 'path'],
+                            ['obstacle', 'obstacle', 'obstacle', 'obstacle', 'obstacle', 'obstacle', 'obstacle', 'obstacle'],
+                            ['obstacle', 'obstacle', 'obstacle', 'obstacle', 'obstacle', 'obstacle', 'obstacle', 'obstacle'],
+                            ['obstacle', 'obstacle', 'obstacle', 'obstacle', 'obstacle', 'obstacle', 'obstacle', 'obstacle'],
+                            ['obstacle', 'obstacle', 'obstacle', 'obstacle', 'obstacle', 'obstacle', 'obstacle', 'obstacle'],
+                            ['obstacle', 'obstacle', 'obstacle', 'obstacle', 'obstacle', 'obstacle', 'obstacle', 'obstacle'],
+                            ['obstacle', 'obstacle', 'obstacle', 'obstacle', 'obstacle', 'obstacle', 'obstacle', 'obstacle'],
+                            ['path', 'path', 'path', 'path', 'path', 'path', 'path', 'goal']
+                        ],
+                        startPos: { x: 0, y: 0 },
+                        goalPos: { x: 7, y: 7 },
+                        description: "Use Turn Left or Turn Right to navigate around obstacles!"
+                    },
+                    3: {
+                        title: "Gem Collector",
+                        grid: [
+                            ['start', 'path', 'gem', 'path', 'path', 'path', 'path', 'goal'],
+                            ['obstacle', 'obstacle', 'obstacle', 'obstacle', 'obstacle', 'obstacle', 'obstacle', 'obstacle'],
+                            ['obstacle', 'obstacle', 'obstacle', 'obstacle', 'obstacle', 'obstacle', 'obstacle', 'obstacle'],
+                            ['obstacle', 'obstacle', 'obstacle', 'obstacle', 'obstacle', 'obstacle', 'obstacle', 'obstacle'],
+                            ['obstacle', 'obstacle', 'obstacle', 'obstacle', 'obstacle', 'obstacle', 'obstacle', 'obstacle'],
+                            ['obstacle', 'obstacle', 'obstacle', 'obstacle', 'obstacle', 'obstacle', 'obstacle', 'obstacle'],
+                            ['obstacle', 'obstacle', 'obstacle', 'obstacle', 'obstacle', 'obstacle', 'obstacle', 'obstacle'],
+                            ['obstacle', 'obstacle', 'obstacle', 'obstacle', 'obstacle', 'obstacle', 'obstacle', 'obstacle']
+                        ],
+                        startPos: { x: 0, y: 0 },
+                        goalPos: { x: 7, y: 0 },
+                        description: "Collect the gem before reaching the goal!"
+                    }
+                };
+            }
+
+            initializeGame() {
+                this.updateUI();
+                this.generateGrid();
+            }
+
+            setupEventListeners() {
+                // Drag and drop for code blocks
+                document.querySelectorAll('.code-block').forEach(block => {
+                    block.addEventListener('dragstart', (e) => {
+                        e.dataTransfer.setData('text/plain', e.target.dataset.action);
+                        e.target.classList.add('dragging');
+                    });
+
+                    block.addEventListener('dragend', (e) => {
+                        e.target.classList.remove('dragging');
+                    });
+                });
+
+                // Workspace drop zone
+                const workspace = document.getElementById('workspace');
+                workspace.addEventListener('dragover', (e) => {
+                    e.preventDefault();
+                    workspace.classList.add('drag-over');
+                });
+
+                workspace.addEventListener('dragleave', () => {
+                    workspace.classList.remove('drag-over');
+                });
+
+                workspace.addEventListener('drop', (e) => {
+                    e.preventDefault();
+                    workspace.classList.remove('drag-over');
+                    
+                    const action = e.dataTransfer.getData('text/plain');
+                    this.addBlockToWorkspace(action);
+                });
+
+                // Action buttons
+                document.getElementById('runCode').addEventListener('click', () => this.runCode());
+                document.getElementById('clearCode').addEventListener('click', () => this.clearWorkspace());
+                document.getElementById('nextLevel').addEventListener('click', () => this.nextLevel());
+                document.getElementById('continueBtn').addEventListener('click', () => this.nextLevel());
+                document.getElementById('retryBtn').addEventListener('click', () => this.retryLevel());
+            }
+
+            generateGrid() {
+                const grid = document.getElementById('gameGrid');
+                grid.innerHTML = '';
+                
+                const level = this.levels[this.currentLevel];
+                const gridSize = level.grid.length;
+                
+                // Update grid CSS to match level size
+                grid.style.gridTemplateColumns = `repeat(${gridSize}, 1fr)`;
+                
+                for (let y = 0; y < gridSize; y++) {
+                    for (let x = 0; x < gridSize; x++) {
+                        const cell = document.createElement('div');
+                        cell.className = `grid-cell ${level.grid[y][x]}`;
+                        cell.dataset.x = x;
+                        cell.dataset.y = y;
+                        
+                        if (level.grid[y][x] === 'gem') {
+                            cell.innerHTML = '💎';
+                        } else if (level.grid[y][x] === 'goal') {
+                            cell.innerHTML = '🏁';
+                        }
+                        
+                        grid.appendChild(cell);
+                    }
+                }
+                
+                this.placeCharacter();
+            }
+
+            placeCharacter() {
+                const level = this.levels[this.currentLevel];
+                this.character = { ...level.startPos, direction: 0 };
+                
+                // Remove existing character
+                document.querySelectorAll('.character').forEach(char => char.remove());
+                
+                // Add new character
+                const startCell = document.querySelector(`[data-x="${level.startPos.x}"][data-y="${level.startPos.y}"]`);
+                if (startCell) {
+                    const character = document.createElement('div');
+                    character.className = 'character';
+                    character.innerHTML = '🤖';
+                    character.style.transform = `rotate(${this.character.direction * 90}deg)`;
+                    startCell.appendChild(character);
+                }
+            }
+
+            addBlockToWorkspace(action) {
+                const workspaceContent = document.getElementById('workspaceContent');
+                
+                // Remove empty message if it exists
+                const emptyMessage = workspaceContent.querySelector('.empty-workspace');
+                if (emptyMessage) {
+                    emptyMessage.remove();
+                }
+                
+                const blockElement = document.createElement('div');
+                blockElement.className = 'workspace-block';
+                blockElement.innerHTML = `
+                    <span>${this.getBlockText(action)}</span>
+                    <button class="remove-btn" onclick="game.removeBlockFromWorkspace(this)">×</button>
+                `;
+                
+                workspaceContent.appendChild(blockElement);
+                this.workspaceBlocks.push(action);
+            }
+
+            removeBlockFromWorkspace(button) {
+                const blockElement = button.parentElement;
+                const index = Array.from(blockElement.parentElement.children).indexOf(blockElement);
+                
+                blockElement.remove();
+                this.workspaceBlocks.splice(index, 1);
+                
+                // Show empty message if workspace is empty
+                const workspaceContent = document.getElementById('workspaceContent');
+                if (workspaceContent.children.length === 0) {
+                    workspaceContent.innerHTML = '<div class="empty-workspace">Drag blocks here to build your code!</div>';
+                }
+            }
+
+            getBlockText(action) {
+                const texts = {
+                    'move': 'Move Forward',
+                    'turnLeft': 'Turn Left',
+                    'turnRight': 'Turn Right',
+                    'jump': 'Jump',
+                    'collect': 'Collect Gem',
+                    'repeat': 'Repeat 3x'
+                };
+                return texts[action] || action;
+            }
+
+            clearWorkspace() {
+                const workspaceContent = document.getElementById('workspaceContent');
+                workspaceContent.innerHTML = '<div class="empty-workspace">Drag blocks here to build your code!</div>';
+                this.workspaceBlocks = [];
+            }
+
+            async runCode() {
+                if (this.isRunning) return;
+                
+                this.isRunning = true;
+                document.getElementById('runCode').disabled = true;
+                
+                try {
+                    await this.executeBlocks();
+                    this.checkLevelComplete();
+                } catch (error) {
+                    this.showToast('Error: ' + error.message, 'error');
+                } finally {
+                    this.isRunning = false;
+                    document.getElementById('runCode').disabled = false;
+                }
+            }
+
+            async executeBlocks() {
+                const level = this.levels[this.currentLevel];
+                
+                for (let i = 0; i < this.workspaceBlocks.length; i++) {
+                    const action = this.workspaceBlocks[i];
+                    await this.executeAction(action);
+                    await this.delay(800); // Animation delay
+                }
+            }
+
+            async executeAction(action) {
+                const level = this.levels[this.currentLevel];
+                const gridSize = level.grid.length;
+                
+                switch (action) {
+                    case 'move':
+                        const newPos = this.getNewPosition();
+                        if (this.isValidPosition(newPos, gridSize) && level.grid[newPos.y][newPos.x] !== 'obstacle') {
+                            this.moveCharacter(newPos);
+                        } else {
+                            throw new Error('Cannot move there!');
+                        }
+                        break;
+                        
+                    case 'turnLeft':
+                        this.character.direction = (this.character.direction + 3) % 4;
+                        this.updateCharacterDirection();
+                        break;
+                        
+                    case 'turnRight':
+                        this.character.direction = (this.character.direction + 1) % 4;
+                        this.updateCharacterDirection();
+                        break;
+                        
+                    case 'jump':
+                        const jumpPos = this.getNewPosition();
+                        if (this.isValidPosition(jumpPos, gridSize)) {
+                            this.moveCharacter(jumpPos);
+                        } else {
+                            throw new Error('Cannot jump there!');
+                        }
+                        break;
+                        
+                    case 'collect':
+                        const collectPos = this.getNewPosition();
+                        if (this.isValidPosition(collectPos, gridSize) && level.grid[collectPos.y][collectPos.x] === 'gem') {
+                            this.collectGem(collectPos);
+                            this.moveCharacter(collectPos);
+                        } else {
+                            throw new Error('No gem to collect!');
+                        }
+                        break;
+                        
+                    case 'repeat':
+                        // Simple repeat implementation - repeat last 3 actions
+                        const lastActions = this.workspaceBlocks.slice(-3);
+                        for (let i = 0; i < 3; i++) {
+                            for (const action of lastActions) {
+                                await this.executeAction(action);
+                                await this.delay(400);
+                            }
+                        }
+                        break;
+                }
+            }
+
+            getNewPosition() {
+                const directions = [
+                    { x: 1, y: 0 },  // right
+                    { x: 0, y: 1 },  // down
+                    { x: -1, y: 0 }, // left
+                    { x: 0, y: -1 }  // up
+                ];
+                
+                const dir = directions[this.character.direction];
+                return {
+                    x: this.character.x + dir.x,
+                    y: this.character.y + dir.y
+                };
+            }
+
+            isValidPosition(pos, gridSize) {
+                return pos.x >= 0 && pos.x < gridSize && pos.y >= 0 && pos.y < gridSize;
+            }
+
+            moveCharacter(newPos) {
+                // Remove character from current position
+                document.querySelectorAll('.character').forEach(char => char.remove());
+                
+                // Update character position
+                this.character.x = newPos.x;
+                this.character.y = newPos.y;
+                
+                // Add character to new position
+                const newCell = document.querySelector(`[data-x="${newPos.x}"][data-y="${newPos.y}"]`);
+                if (newCell) {
+                    const character = document.createElement('div');
+                    character.className = 'character';
+                    character.innerHTML = '🤖';
+                    character.style.transform = `rotate(${this.character.direction * 90}deg)`;
+                    newCell.appendChild(character);
+                }
+            }
+
+            updateCharacterDirection() {
+                const character = document.querySelector('.character');
+                if (character) {
+                    character.style.transform = `rotate(${this.character.direction * 90}deg)`;
+                }
+            }
+
+            collectGem(pos) {
+                const cell = document.querySelector(`[data-x="${pos.x}"][data-y="${pos.y}"]`);
+                if (cell) {
+                    cell.innerHTML = '';
+                    cell.classList.remove('gem');
+                    cell.classList.add('path');
+                    this.coins += 10;
+                    this.showToast('💎 Gem collected! +10 coins', 'success');
+                    this.updateUI();
+                }
+            }
+
+            checkLevelComplete() {
+                const level = this.levels[this.currentLevel];
+                if (this.character.x === level.goalPos.x && this.character.y === level.goalPos.y) {
+                    this.completeLevel();
+                }
+            }
+
+            completeLevel() {
+                const coinsEarned = 50 + (this.workspaceBlocks.length <= 5 ? 25 : 0); // Bonus for efficient code
+                this.coins += coinsEarned;
+                
+                this.showToast(`🎉 Level Complete! +${coinsEarned} coins`, 'success');
+                document.getElementById('nextLevel').style.display = 'block';
+                
+                // Show completion modal
+                setTimeout(() => {
+                    this.showLevelCompleteModal(coinsEarned);
+                }, 1000);
+                
+                this.updateUI();
+            }
+
+            showLevelCompleteModal(coinsEarned) {
+                const modal = document.getElementById('levelCompleteModal');
+                const message = document.getElementById('modalMessage');
+                
+                message.innerHTML = `
+                    Excellent work! You completed Level ${this.currentLevel} with ${this.workspaceBlocks.length} code blocks.<br><br>
+                    <strong>Coins earned: ${coinsEarned}</strong><br>
+                    ${this.workspaceBlocks.length <= 5 ? '🎯 Efficiency bonus!' : ''}
+                `;
+                
+                modal.classList.add('show');
+            }
+
+            nextLevel() {
+                this.currentLevel++;
+                if (this.levels[this.currentLevel]) {
+                    this.loadLevel(this.currentLevel);
+                    document.getElementById('nextLevel').style.display = 'none';
+                    document.getElementById('levelCompleteModal').classList.remove('show');
+                } else {
+                    this.showToast('🎊 Congratulations! You completed all levels!', 'success');
+                }
+            }
+
+            retryLevel() {
+                document.getElementById('levelCompleteModal').classList.remove('show');
+                this.loadLevel(this.currentLevel);
+            }
+
+            loadLevel(levelNumber) {
+                this.currentLevel = levelNumber;
+                const level = this.levels[levelNumber];
+                
+                document.getElementById('levelTitle').textContent = `Level ${levelNumber}: ${level.title}`;
+                this.generateGrid();
+                this.clearWorkspace();
+                
+                // Update progress
+                const progress = (levelNumber / Object.keys(this.levels).length) * 100;
+                document.getElementById('progressFill').style.width = `${progress}%`;
+                document.getElementById('progressText').textContent = `${Math.round(progress)}%`;
+                
+                this.updateUI();
+            }
+
+            showToast(message, type = 'success') {
+                const toastContainer = document.getElementById('toastContainer');
+                const toast = document.createElement('div');
+                toast.className = `toast ${type}`;
+                toast.textContent = message;
+                
+                toastContainer.appendChild(toast);
+                
+                // Remove toast after animation
+                setTimeout(() => {
+                    toast.remove();
+                }, 3000);
+            }
+
+            updateUI() {
+                document.getElementById('coinCount').textContent = this.coins;
+                document.getElementById('currentLevel').textContent = this.currentLevel;
+            }
+
+            delay(ms) {
+                return new Promise(resolve => setTimeout(resolve, ms));
+            }
+        }
+
+        // Initialize game when page loads
+        let game;
+        document.addEventListener('DOMContentLoaded', () => {
+            game = new CodeQuestGame();
+        });
+    </script>
+</body>
+</html>

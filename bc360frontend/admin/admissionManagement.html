@@ -1,0 +1,2150 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width"/>
+  <title>Admission Management | BC360 Admin</title>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet"/>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css"/>
+  <style>
+    :root {
+      --primary: #3A1C71;
+      --primary-dark: #512da8;
+      --secondary: #D76D77;
+      --accent: #FFAF7B;
+      --sidebar-gradient: linear-gradient(180deg, #0F2027, #203A43, #2C5364);
+      --card-bg: #fff;
+      --bg-color: #f0f2f7;
+      --input-bg: #f8fafc;
+      --border: #e9eaf1;
+      --success: #28a745;
+      --danger: #FF6B6B;
+      --warning: #ffc107;
+      --info: #17a2b8;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      font-family: 'Poppins', sans-serif;
+      background: var(--bg-color);
+      color: #333;
+      min-height: 100vh;
+      width: 100vw;
+      overflow-x: hidden;
+    }
+    /* SIDEBAR */
+    .sidebar {
+      width: 260px;
+      background: var(--sidebar-gradient);
+      color: #fff;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      position: fixed;
+      left: 0; top: 0; bottom: 0;
+      height: 100vh;
+      z-index: 2000;
+      box-shadow: 2px 0 16px 0 rgba(32,40,84,0.04);
+      overflow-y: auto;
+      max-height: 100vh;
+      transition: left 0.3s;
+    }
+    .sidebar .brand {
+      display: flex;
+      align-items: center;
+      margin-bottom: 20px;
+      font-size: 1.3rem;
+      font-weight: 700;
+      padding: 30px 0 16px 16px;
+      transition: transform 0.2s ease;
+    }
+    .sidebar .brand:hover { transform: translateX(5px); }
+    .sidebar .brand img {
+      width: 32px;
+      height: 32px;
+      margin-right: 10px;
+      transition: transform 0.2s ease;
+    }
+    .sidebar .brand:hover img { transform: scale(1.1); }
+    .sidebar ul { list-style: none; }
+    .sidebar ul li { margin: 20px 0; }
+    .sidebar ul li a {
+      color: #fff;
+      font-size: 1rem;
+      text-decoration: none;
+      display: flex;
+      align-items: center;
+      padding: 10px 10px 10px 22px;
+      border-radius: 4px;
+      transition: all 0.22s ease;
+      position: relative;
+      overflow: hidden;
+    }
+    .sidebar ul li a::before {
+      content: '';
+      position: absolute;
+      left: 0; top: 0;
+      height: 100%;
+      width: 0;
+      background: linear-gradient(90deg, rgba(255,255,255,0.1) 0%, rgba(255,255,255,0.05) 100%);
+      transition: width 0.3s ease;
+    }
+    .sidebar ul li a:hover::before { width: 100%; }
+    .sidebar ul li a:hover,
+    .sidebar ul li a.active { 
+      background: rgba(255,255,255,0.15);
+      transform: translateX(5px);
+    }
+    .sidebar ul li a img {
+      width: 20px;
+      height: 20px;
+      margin-right: 12px;
+      filter: brightness(0) invert(1);
+    }
+    .sidebar ul li a i {
+      margin-right: 10px;
+      font-size: 1.3rem;
+      width: 25px;
+      text-align: center;
+    }
+    .sidebar .logout {
+      border-top: 1px solid rgba(255,255,255,0.2);
+      padding: 20px;
+    }
+    .sidebar .logout a {
+      color: #fff;
+      text-decoration: none;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px;
+      border-radius: 4px;
+      transition: all 0.22s ease;
+    }
+    .sidebar .logout a:hover {
+      background: rgba(255,255,255,0.15);
+      transform: translateX(5px);
+    }
+    .sidebar-overlay {
+      display: none;
+      position: fixed;
+      top: 0; left: 0; right: 0; bottom: 0;
+      background: rgba(0,0,0,0.5);
+      z-index: 1999;
+    }
+    .sidebar-overlay.active { display: block; }
+    /* TOP BAR */
+    .top-bar {
+      position: fixed;
+      top: 0;
+      left: 260px;
+      right: 0;
+      height: 50px;
+      z-index: 3000;
+      padding: 8px 16px;
+      background: transparent;
+      pointer-events: none;
+    }
+    #menuToggle {
+      display: none;
+      position: fixed;
+      top: 10px;
+      right: 10px;
+      background: #fff;
+      border: none;
+      border-radius: 5px;
+      padding: 6px 12px;
+      cursor: pointer;
+      z-index: 4000;
+      pointer-events: auto;
+      transition: background 0.22s;
+    }
+    #menuToggle.menu-open {
+      background: #ffe6ee;
+      color: #f92b5d;
+    }
+    #menuToggle .fa-times { display: none; }
+    #menuToggle.menu-open .fa-bars { display: none; }
+    #menuToggle.menu-open .fa-times { display: inline; }
+    @media (max-width: 991px) {
+      #menuToggle { display: inline-block;}
+      .sidebar { left: -260px; }
+      .sidebar.open { left: 0; }
+    }
+    /* MAIN CONTENT */
+    .main-content {
+      margin-left: 260px;
+      width: calc(100vw - 260px);
+      min-height: 100vh;
+      padding: 58px 20px 40px 20px;
+      background: var(--bg-color);
+      transition: margin-left 0.28s;
+    }
+    @media (max-width: 991px) {
+      .main-content {margin-left: 0; width: 100vw; padding: 58px 10px 40px 10px;}
+    }
+    /* PAGE HEADER */
+    .page-header {
+      background: linear-gradient(90deg, var(--primary) 0%, var(--secondary) 100%);
+      color: #fff;
+      padding: 25px 30px;
+      border-radius: 12px;
+      margin-bottom: 25px;
+      box-shadow: 0 4px 15px rgba(58,28,113,0.2);
+    }
+    .page-header h1 {
+      font-size: 2rem;
+      font-weight: 700;
+      margin-bottom: 8px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .page-header p {
+      font-size: 1rem;
+      opacity: 0.9;
+    }
+    /* TABS */
+    .tabs-container {
+      background: var(--card-bg);
+      border-radius: 12px;
+      padding: 0;
+      margin-bottom: 25px;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.08);
+      overflow: hidden;
+    }
+    .tabs {
+      display: flex;
+      background: #f8f9fa;
+      border-bottom: 2px solid var(--border);
+      overflow-x: auto;
+    }
+    .tab {
+      padding: 15px 25px;
+      cursor: pointer;
+      border: none;
+      background: transparent;
+      font-size: 1rem;
+      font-weight: 500;
+      color: #666;
+      transition: all 0.3s ease;
+      position: relative;
+      white-space: nowrap;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .tab:hover {
+      background: rgba(58, 28, 113, 0.05);
+      color: var(--primary);
+    }
+    .tab.active {
+      color: var(--primary);
+      background: var(--card-bg);
+    }
+    .tab.active::after {
+      content: '';
+      position: absolute;
+      bottom: -2px;
+      left: 0;
+      right: 0;
+      height: 3px;
+      background: linear-gradient(90deg, var(--primary) 0%, var(--secondary) 100%);
+    }
+    .tab i {
+      font-size: 1.1rem;
+    }
+    .tab-content {
+      display: none;
+      padding: 25px;
+      animation: fadeIn 0.3s ease;
+    }
+    .tab-content.active {
+      display: block;
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    /* FORMS */
+    .form-section {
+      background: var(--card-bg);
+      border-radius: 12px;
+      padding: 25px;
+      margin-bottom: 25px;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.08);
+      transition: all 0.3s ease;
+    }
+    .form-section:hover {
+      box-shadow: 0 4px 20px rgba(0,0,0,0.12);
+    }
+    .form-section h2 {
+      font-size: 1.3rem;
+      color: var(--primary);
+      margin-bottom: 20px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+      gap: 20px;
+      margin-bottom: 20px;
+    }
+    .form-group {
+      display: flex;
+      flex-direction: column;
+    }
+    .form-group label {
+      font-size: 0.95rem;
+      font-weight: 500;
+      color: #555;
+      margin-bottom: 8px;
+    }
+    .form-group label .required {
+      color: var(--danger);
+      margin-left: 3px;
+    }
+    .form-group input,
+    .form-group select,
+    .form-group textarea {
+      padding: 12px 15px;
+      border: 1.5px solid var(--border);
+      border-radius: 8px;
+      font-size: 1rem;
+      background: var(--input-bg);
+      transition: all 0.3s ease;
+      font-family: inherit;
+    }
+    .form-group input:hover,
+    .form-group select:hover,
+    .form-group textarea:hover {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(58, 28, 113, 0.1);
+    }
+    .form-group input:focus,
+    .form-group select:focus,
+    .form-group textarea:focus {
+      outline: none;
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(58, 28, 113, 0.15);
+      background: #fff;
+    }
+    .form-group textarea {
+      resize: vertical;
+      min-height: 100px;
+    }
+    .form-group.full-width {
+      grid-column: 1 / -1;
+    }
+    /* BUTTONS */
+    .btn {
+      padding: 12px 25px;
+      border: none;
+      border-radius: 8px;
+      font-size: 1rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      position: relative;
+      overflow: hidden;
+    }
+    .btn::before {
+      content: '';
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      width: 0;
+      height: 0;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.2);
+      transform: translate(-50%, -50%);
+      transition: width 0.6s, height 0.6s;
+    }
+    .btn:hover::before {
+      width: 300px;
+      height: 300px;
+    }
+    .btn i {
+      position: relative;
+      z-index: 1;
+    }
+    .btn span {
+      position: relative;
+      z-index: 1;
+    }
+    .btn-primary {
+      background: linear-gradient(90deg, var(--primary) 0%, var(--secondary) 100%);
+      color: #fff;
+      box-shadow: 0 2px 8px rgba(58,28,113,0.2);
+    }
+    .btn-primary:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 6px 20px rgba(58,28,113,0.4);
+    }
+    .btn-success {
+      background: var(--success);
+      color: #fff;
+      box-shadow: 0 2px 8px rgba(40,167,69,0.2);
+    }
+    .btn-success:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 6px 20px rgba(40,167,69,0.4);
+    }
+    .btn-danger {
+      background: var(--danger);
+      color: #fff;
+      box-shadow: 0 2px 8px rgba(255,107,107,0.2);
+    }
+    .btn-danger:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 6px 20px rgba(255,107,107,0.4);
+    }
+    .btn-info {
+      background: var(--info);
+      color: #fff;
+      box-shadow: 0 2px 8px rgba(23,162,184,0.2);
+    }
+    .btn-info:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 6px 20px rgba(23,162,184,0.4);
+    }
+    .btn-sm {
+      padding: 8px 15px;
+      font-size: 0.9rem;
+    }
+    /* TABLES */
+    .table-container {
+      background: var(--card-bg);
+      border-radius: 12px;
+      padding: 25px;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.08);
+      overflow-x: auto;
+      transition: all 0.3s ease;
+    }
+    .table-container:hover {
+      box-shadow: 0 4px 20px rgba(0,0,0,0.12);
+    }
+    .data-table {
+      width: 100%;
+      border-collapse: collapse;
+    }
+    .data-table thead {
+      background: linear-gradient(90deg, var(--primary) 0%, var(--secondary) 100%);
+      color: #fff;
+    }
+    .data-table th {
+      padding: 15px;
+      text-align: left;
+      font-weight: 600;
+      font-size: 0.95rem;
+    }
+    .data-table th i {
+      margin-right: 6px;
+      opacity: 0.9;
+    }
+    .data-table td {
+      padding: 15px;
+      border-bottom: 1px solid #eee;
+      font-size: 0.95rem;
+    }
+    .data-table tbody tr {
+      transition: all 0.2s ease;
+    }
+    .data-table tbody tr:hover {
+      background: #f8f9fa;
+      transform: scale(1.01);
+      box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+    }
+    /* STATUS BADGES */
+    .status-badge {
+      display: inline-block;
+      padding: 5px 12px;
+      border-radius: 20px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      transition: all 0.3s ease;
+    }
+    .status-badge:hover {
+      transform: scale(1.05);
+      box-shadow: 0 2px 8px rgba(0,0,0,0.15);
+    }
+    .status-pending {
+      background: #fff3cd;
+      color: #856404;
+      border: 1px solid #ffeaa7;
+    }
+    .status-verified {
+      background: #d4edda;
+      color: #155724;
+      border: 1px solid #c3e6cb;
+    }
+    .status-rejected {
+      background: #f8d7da;
+      color: #721c24;
+      border: 1px solid #f5c6cb;
+    }
+    .status-approved {
+      background: #d1ecf1;
+      color: #0c5460;
+      border: 1px solid #bee5eb;
+    }
+    .status-waiting {
+      background: #e2e3e5;
+      color: #383d41;
+      border: 1px solid #d6d8db;
+    }
+    /* FILTERS */
+    .filters-bar {
+      background: var(--card-bg);
+      border-radius: 12px;
+      padding: 20px 25px;
+      margin-bottom: 25px;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.08);
+      display: flex;
+      gap: 15px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+    .filter-group {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .filter-group label {
+      font-weight: 500;
+      color: #555;
+      font-size: 0.9rem;
+    }
+    .filter-group select,
+    .filter-group input {
+      padding: 8px 12px;
+      border: 1.5px solid var(--border);
+      border-radius: 6px;
+      font-size: 0.9rem;
+      background: var(--input-bg);
+      transition: all 0.3s ease;
+    }
+    .filter-group select:focus,
+    .filter-group input:focus {
+      outline: none;
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(58, 28, 113, 0.1);
+    }
+    /* DOCUMENT UPLOAD */
+    .document-upload {
+      border: 2px dashed var(--border);
+      border-radius: 8px;
+      padding: 20px;
+      text-align: center;
+      transition: all 0.3s ease;
+      cursor: pointer;
+    }
+    .document-upload:hover {
+      border-color: var(--primary);
+      background: rgba(58, 28, 113, 0.05);
+    }
+    .document-upload i {
+      font-size: 2.5rem;
+      color: var(--primary);
+      margin-bottom: 10px;
+    }
+    .document-upload input[type="file"] {
+      display: none;
+    }
+    .document-list {
+      margin-top: 15px;
+    }
+    .document-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px 15px;
+      background: var(--input-bg);
+      border-radius: 8px;
+      margin-bottom: 10px;
+      transition: all 0.3s ease;
+    }
+    .document-item:hover {
+      background: #e9ecef;
+      transform: translateX(5px);
+    }
+    .document-item i {
+      color: var(--primary);
+      margin-right: 10px;
+    }
+    .document-item span {
+      flex: 1;
+      font-size: 0.9rem;
+    }
+    .document-item .doc-status {
+      font-size: 0.8rem;
+      padding: 4px 10px;
+      border-radius: 12px;
+      margin-right: 10px;
+    }
+    /* MODAL */
+    .modal {
+      display: none;
+      position: fixed;
+      top: 0; left: 0; right: 0; bottom: 0;
+      background: rgba(0,0,0,0.6);
+      z-index: 5000;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+    .modal.active {
+      display: flex;
+    }
+    .modal-content {
+      background: var(--card-bg);
+      border-radius: 12px;
+      padding: 30px;
+      max-width: 600px;
+      width: 100%;
+      max-height: 90vh;
+      overflow-y: auto;
+      box-shadow: 0 10px 40px rgba(0,0,0,0.3);
+      animation: slideInScale 0.3s ease;
+    }
+    @keyframes slideInScale {
+      from {
+        opacity: 0;
+        transform: translateY(-20px) scale(0.95);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
+    }
+    .modal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 20px;
+    }
+    .modal-header h3 {
+      font-size: 1.5rem;
+      color: var(--primary);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .close-modal {
+      background: none;
+      border: none;
+      font-size: 1.5rem;
+      color: #999;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      width: 30px;
+      height: 30px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 50%;
+    }
+    .close-modal:hover {
+      background: #f0f0f0;
+      color: var(--danger);
+      transform: rotate(90deg);
+    }
+    /* ALERT POPUP */
+    .alert-popup {
+      display: none;
+      position: fixed;
+      top: 0; left: 0; right: 0; bottom: 0;
+      background: rgba(0,0,0,0.6);
+      z-index: 6000;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+    .alert-popup.active {
+      display: flex;
+    }
+    .alert-popup-content {
+      background: var(--card-bg);
+      border-radius: 12px;
+      padding: 0;
+      max-width: 450px;
+      width: 100%;
+      box-shadow: 0 10px 40px rgba(0,0,0,0.3);
+      animation: slideInScale 0.3s ease;
+      overflow: hidden;
+    }
+    .alert-popup-header {
+      padding: 20px 25px;
+      display: flex;
+      align-items: center;
+      gap: 15px;
+      border-bottom: 1px solid #eee;
+    }
+    .alert-popup-icon {
+      width: 50px;
+      height: 50px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.5rem;
+      flex-shrink: 0;
+    }
+    .alert-popup-icon.success {
+      background: #d4edda;
+      color: var(--success);
+    }
+    .alert-popup-icon.error {
+      background: #f8d7da;
+      color: var(--danger);
+    }
+    .alert-popup-icon.warning {
+      background: #fff3cd;
+      color: var(--warning);
+    }
+    .alert-popup-icon.info {
+      background: #d1ecf1;
+      color: var(--info);
+    }
+    .alert-popup-title {
+      font-size: 1.3rem;
+      font-weight: 600;
+      color: #333;
+      flex: 1;
+    }
+    .alert-popup-close {
+      background: none;
+      border: none;
+      font-size: 1.5rem;
+      color: #999;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      width: 30px;
+      height: 30px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 50%;
+    }
+    .alert-popup-close:hover {
+      background: #f0f0f0;
+      color: var(--danger);
+      transform: rotate(90deg);
+    }
+    .alert-popup-body {
+      padding: 25px;
+    }
+    .alert-popup-message {
+      color: #666;
+      font-size: 1rem;
+      line-height: 1.6;
+    }
+    .alert-popup-footer {
+      padding: 15px 25px;
+      border-top: 1px solid #eee;
+      display: flex;
+      justify-content: flex-end;
+    }
+    .alert-popup-btn {
+      padding: 10px 25px;
+      border: none;
+      border-radius: 8px;
+      font-size: 0.95rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .alert-popup-btn-primary {
+      background: linear-gradient(90deg, var(--primary) 0%, var(--secondary) 100%);
+      color: #fff;
+    }
+    .alert-popup-btn-primary:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 4px 12px rgba(58,28,113,0.3);
+    }
+    /* EMPTY STATE */
+    .empty-state {
+      text-align: center;
+      padding: 60px 20px;
+      color: #999;
+    }
+    .empty-state i {
+      font-size: 4rem;
+      margin-bottom: 20px;
+      opacity: 0.3;
+    }
+    .empty-state h3 {
+      font-size: 1.5rem;
+      margin-bottom: 10px;
+      color: #666;
+    }
+    /* LOADING */
+    .loading {
+      text-align: center;
+      padding: 40px;
+      color: var(--primary);
+    }
+    .loading i {
+      font-size: 3rem;
+      margin-bottom: 15px;
+      animation: spin 1s linear infinite;
+    }
+    @keyframes spin {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+    /* RESPONSIVE */
+    @media (max-width: 768px) {
+      .page-header h1 { font-size: 1.5rem; }
+      .form-grid { grid-template-columns: 1fr; }
+      .tabs { flex-wrap: nowrap; overflow-x: auto; }
+      .filters-bar { flex-direction: column; align-items: stretch; }
+      .data-table { font-size: 0.85rem; }
+      .data-table th,
+      .data-table td { padding: 10px 8px; }
+    }
+  </style>
+</head>
+<body>
+  <!-- SIDEBAR -->
+  <div class="sidebar" id="sidebar">
+    <div class="top">
+      <div class="brand">
+        <img src="assets/admin.png" alt="Admin" class="sidebar-icon">
+        Admin Panel
+      </div><hr style="color:white;">
+      <ul>
+        <li><a href="./admindashboard.html"><img src="assets/home_1299859.png" alt="Home" class="sidebar-icon"> Home</a></li>
+        <li><a href="./teacher.html"><img src="assets/teachers info.png" alt="Teacher" class="sidebar-icon"> Teacher Info</a></li>
+        <li><a href="./student_school.html"><img src="assets/stduents info.png" alt="Student" class="sidebar-icon">Student Info</a></li>
+        <li><a href="./parents.html"><img src="assets/parents info.png" alt="Parents" class="sidebar-icon"> Parents Info</a></li>
+        <li><a href="./fees.html"><i class="fas fa-file-invoice-dollar"></i> Fee Management</a></li>
+        <li><a href="./promoteStudent.html"><i class="fas fa-user-graduate"></i> Promote Students</a></li>
+        <li><a href="./admissionManagement.html" class="active"><i class="fas fa-clipboard-list"></i> Admission Management</a></li>
+        <li><a href="./image_upload.html"><img src="assets/image upload.png" alt="Upload" class="sidebar-icon"> Upload Images/videos</a></li>
+        <li><a href="./search_college.html"><img src="assets/search college.png" alt="Search" class="sidebar-icon"> Search College</a></li>
+        <li><a href="./display_image.html"><img src="assets/gallery.png" alt="Gallery" class="sidebar-icon"> Gallery</a></li>
+        <li><a href="./time_table.html"><img src="assets/time table.png" alt="Timetable" class="sidebar-icon"> Add Time Table</a></li>
+        <li><a href="./announcement.html"><img src="assets/announcement.png" alt="Announcement" class="sidebar-icon"> View All Announcement</a></li>
+        <li><a href="./publishAchievment.html"><img src="assets/publish achievement.png" alt="Achievement" class="sidebar-icon"> Publish Achievements</a></li>
+        <li><a href="./Internship.html"><img src="assets/internship_4654161.png" alt="Internship" class="sidebar-icon"> Internships</a></li>
+        <li><a href="./changePassword.html"><img src="assets/change password.png" alt="Password" class="sidebar-icon"> Change Password</a></li>
+      </ul>
+    </div>
+    <div class="logout">
+      <a href="#" onclick="logout()"><i class="fas fa-right-from-bracket"></i> Logout</a>
+    </div>
+  </div>
+  <div class="sidebar-overlay" id="sidebarOverlay"></div>
+  
+  <!-- TOP BAR -->
+  <div class="top-bar" id="topBar">
+    <button id="menuToggle" aria-label="Toggle Menu">
+      <i class="fas fa-bars"></i>
+      <i class="fas fa-times"></i>
+    </button>
+  </div>
+
+  <!-- MAIN CONTENT -->
+  <div class="main-content" id="mainContent">
+    <!-- PAGE HEADER -->
+    <div class="page-header">
+      <h1><i class="fas fa-clipboard-list"></i> Admission Management</h1>
+      <p>Manage student admissions, track applications, verify documents, and process fees</p>
+    </div>
+
+    <!-- TABS -->
+    <div class="tabs-container">
+      <div class="tabs">
+        <button class="tab active" onclick="switchTab('admission-form')">
+          <i class="fas fa-file-alt"></i> <span>Admission Form</span>
+        </button>
+        <button class="tab" onclick="switchTab('applications')">
+          <i class="fas fa-list"></i> <span>Applications</span>
+        </button>
+        <button class="tab" onclick="switchTab('documents')">
+          <i class="fas fa-file-check"></i> <span>Document Verification</span>
+        </button>
+        <button class="tab" onclick="switchTab('fees')">
+          <i class="fas fa-money-bill-wave"></i> <span>Admission Fees</span>
+        </button>
+        <button class="tab" onclick="switchTab('waiting-list')">
+          <i class="fas fa-clock"></i> <span>Waiting List</span>
+        </button>
+      </div>
+
+      <!-- ADMISSION FORM TAB -->
+      <div id="admission-form" class="tab-content active">
+        <form id="admissionForm" onsubmit="submitAdmissionForm(event)">
+          <!-- Personal Information -->
+          <div class="form-section">
+            <h2><i class="fas fa-user"></i> Personal Information</h2>
+            <div class="form-grid">
+              <div class="form-group">
+                <label>Student Name <span class="required">*</span></label>
+                <input type="text" id="studentName" required placeholder="Enter full name">
+              </div>
+              <div class="form-group">
+                <label>Date of Birth <span class="required">*</span></label>
+                <input type="date" id="dateOfBirth" required>
+              </div>
+              <div class="form-group">
+                <label>Gender <span class="required">*</span></label>
+                <select id="gender" required>
+                  <option value="">Select Gender</option>
+                  <option value="Male">Male</option>
+                  <option value="Female">Female</option>
+                  <option value="Other">Other</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label>Blood Group</label>
+                <select id="bloodGroup">
+                  <option value="">Select Blood Group</option>
+                  <option value="A+">A+</option>
+                  <option value="A-">A-</option>
+                  <option value="B+">B+</option>
+                  <option value="B-">B-</option>
+                  <option value="AB+">AB+</option>
+                  <option value="AB-">AB-</option>
+                  <option value="O+">O+</option>
+                  <option value="O-">O-</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label>Email <span class="required">*</span></label>
+                <input type="email" id="email" required placeholder="student@example.com">
+              </div>
+              <div class="form-group">
+                <label>Phone Number <span class="required">*</span></label>
+                <input type="tel" id="phone" required placeholder="+91 9876543210">
+              </div>
+            </div>
+          </div>
+
+          <!-- Address Information -->
+          <div class="form-section">
+            <h2><i class="fas fa-map-marker-alt"></i> Address Information</h2>
+            <div class="form-grid">
+              <div class="form-group full-width">
+                <label>Address Line 1 <span class="required">*</span></label>
+                <input type="text" id="address1" required placeholder="Street address">
+              </div>
+              <div class="form-group full-width">
+                <label>Address Line 2</label>
+                <input type="text" id="address2" placeholder="Apartment, suite, etc.">
+              </div>
+              <div class="form-group">
+                <label>City <span class="required">*</span></label>
+                <input type="text" id="city" required placeholder="City">
+              </div>
+              <div class="form-group">
+                <label>State <span class="required">*</span></label>
+                <input type="text" id="state" required placeholder="State">
+              </div>
+              <div class="form-group">
+                <label>Pincode <span class="required">*</span></label>
+                <input type="text" id="pincode" required placeholder="560001" pattern="[0-9]{6}">
+              </div>
+              <div class="form-group">
+                <label>Country</label>
+                <input type="text" id="country" value="India" readonly>
+              </div>
+            </div>
+          </div>
+
+          <!-- Academic Information -->
+          <div class="form-section">
+            <h2><i class="fas fa-graduation-cap"></i> Academic Information</h2>
+            <div class="form-grid">
+              <div class="form-group">
+                <label>Applying for Class <span class="required">*</span></label>
+                <select id="applyingClass" required>
+                  <option value="">Select Class</option>
+                  <option value="Class 6">Class 6</option>
+                  <option value="Class 7">Class 7</option>
+                  <option value="Class 8">Class 8</option>
+                  <option value="Class 9">Class 9</option>
+                  <option value="Class 10">Class 10</option>
+                  <option value="PU">PU</option>
+                  <option value="Degree">Degree</option>
+                  <option value="Master">Master</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label>Academic Year <span class="required">*</span></label>
+                <input type="text" id="academicYear" required placeholder="e.g., 2024-25">
+              </div>
+              <div class="form-group">
+                <label>Previous School/College</label>
+                <input type="text" id="previousSchool" placeholder="Name of previous institution">
+              </div>
+              <div class="form-group">
+                <label>Previous Class</label>
+                <input type="text" id="previousClass" placeholder="Last completed class">
+              </div>
+            </div>
+          </div>
+
+          <!-- Parent/Guardian Information -->
+          <div class="form-section">
+            <h2><i class="fas fa-users"></i> Parent/Guardian Information</h2>
+            <div class="form-grid">
+              <div class="form-group">
+                <label>Father's Name <span class="required">*</span></label>
+                <input type="text" id="fatherName" required placeholder="Father's full name">
+              </div>
+              <div class="form-group">
+                <label>Father's Occupation</label>
+                <input type="text" id="fatherOccupation" placeholder="Occupation">
+              </div>
+              <div class="form-group">
+                <label>Father's Phone</label>
+                <input type="tel" id="fatherPhone" placeholder="+91 9876543210">
+              </div>
+              <div class="form-group">
+                <label>Mother's Name <span class="required">*</span></label>
+                <input type="text" id="motherName" required placeholder="Mother's full name">
+              </div>
+              <div class="form-group">
+                <label>Mother's Occupation</label>
+                <input type="text" id="motherOccupation" placeholder="Occupation">
+              </div>
+              <div class="form-group">
+                <label>Mother's Phone</label>
+                <input type="tel" id="motherPhone" placeholder="+91 9876543210">
+              </div>
+              <div class="form-group">
+                <label>Guardian Name (if different)</label>
+                <input type="text" id="guardianName" placeholder="Guardian's full name">
+              </div>
+              <div class="form-group">
+                <label>Guardian Relationship</label>
+                <input type="text" id="guardianRelation" placeholder="Relationship">
+              </div>
+            </div>
+          </div>
+
+          <!-- Document Upload -->
+          <div class="form-section">
+            <h2><i class="fas fa-file-upload"></i> Required Documents</h2>
+            <div class="form-grid">
+              <div class="form-group">
+                <label>Birth Certificate <span class="required">*</span></label>
+                <div class="document-upload" onclick="document.getElementById('birthCertificate').click()">
+                  <i class="fas fa-file-pdf"></i>
+                  <p>Click to upload Birth Certificate</p>
+                  <input type="file" id="birthCertificate" accept=".pdf,.jpg,.jpeg,.png" onchange="handleDocumentUpload('birthCertificate', this)">
+                </div>
+                <div id="birthCertificateList" class="document-list"></div>
+              </div>
+              <div class="form-group">
+                <label>Previous Marks Card <span class="required">*</span></label>
+                <div class="document-upload" onclick="document.getElementById('marksCard').click()">
+                  <i class="fas fa-file-pdf"></i>
+                  <p>Click to upload Marks Card</p>
+                  <input type="file" id="marksCard" accept=".pdf,.jpg,.jpeg,.png" onchange="handleDocumentUpload('marksCard', this)">
+                </div>
+                <div id="marksCardList" class="document-list"></div>
+              </div>
+              <div class="form-group">
+                <label>Transfer Certificate</label>
+                <div class="document-upload" onclick="document.getElementById('transferCertificate').click()">
+                  <i class="fas fa-file-pdf"></i>
+                  <p>Click to upload TC</p>
+                  <input type="file" id="transferCertificate" accept=".pdf,.jpg,.jpeg,.png" onchange="handleDocumentUpload('transferCertificate', this)">
+                </div>
+                <div id="transferCertificateList" class="document-list"></div>
+              </div>
+              <div class="form-group">
+                <label>ID Proof (Aadhar/PAN) <span class="required">*</span></label>
+                <div class="document-upload" onclick="document.getElementById('idProof').click()">
+                  <i class="fas fa-file-pdf"></i>
+                  <p>Click to upload ID Proof</p>
+                  <input type="file" id="idProof" accept=".pdf,.jpg,.jpeg,.png" onchange="handleDocumentUpload('idProof', this)">
+                </div>
+                <div id="idProofList" class="document-list"></div>
+              </div>
+              <div class="form-group">
+                <label>Passport Size Photo <span class="required">*</span></label>
+                <div class="document-upload" onclick="document.getElementById('photo').click()">
+                  <i class="fas fa-image"></i>
+                  <p>Click to upload Photo</p>
+                  <input type="file" id="photo" accept=".jpg,.jpeg,.png" onchange="handleDocumentUpload('photo', this)">
+                </div>
+                <div id="photoList" class="document-list"></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Submit Button -->
+          <div class="form-section">
+            <button type="submit" class="btn btn-primary">
+              <i class="fas fa-paper-plane"></i> <span>Submit Application</span>
+            </button>
+            <button type="reset" class="btn btn-danger" style="margin-left: 10px;">
+              <i class="fas fa-redo"></i> <span>Reset Form</span>
+            </button>
+          </div>
+        </form>
+      </div>
+
+      <!-- APPLICATIONS TAB -->
+      <div id="applications" class="tab-content">
+        <!-- Filters -->
+        <div class="filters-bar">
+          <div class="filter-group">
+            <label><i class="fas fa-filter"></i> Filter:</label>
+            <select id="statusFilter" onchange="filterApplications()">
+              <option value="">All Status</option>
+              <option value="pending">Pending</option>
+              <option value="verified">Verified</option>
+              <option value="approved">Approved</option>
+              <option value="rejected">Rejected</option>
+              <option value="waiting">Waiting List</option>
+            </select>
+          </div>
+          <div class="filter-group">
+            <select id="classFilter" onchange="filterApplications()">
+              <option value="">All Classes</option>
+              <option value="Class 6">Class 6</option>
+              <option value="Class 7">Class 7</option>
+              <option value="Class 8">Class 8</option>
+              <option value="Class 9">Class 9</option>
+              <option value="Class 10">Class 10</option>
+              <option value="PU">PU</option>
+              <option value="Degree">Degree</option>
+              <option value="Master">Master</option>
+            </select>
+          </div>
+          <div class="filter-group">
+            <input type="text" id="searchApplications" placeholder="Search by name or ID..." onkeyup="filterApplications()">
+          </div>
+        </div>
+
+        <!-- Applications Table -->
+        <div class="table-container">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th><i class="fas fa-hashtag"></i> Application ID</th>
+                <th><i class="fas fa-user"></i> Student Name</th>
+                <th><i class="fas fa-graduation-cap"></i> Applying Class</th>
+                <th><i class="fas fa-calendar"></i> Applied Date</th>
+                <th><i class="fas fa-info-circle"></i> Status</th>
+                <th><i class="fas fa-cog"></i> Actions</th>
+              </tr>
+            </thead>
+            <tbody id="applicationsTableBody">
+              <!-- Dynamic content -->
+            </tbody>
+          </table>
+        </div>
+
+        <!-- Empty State -->
+        <div class="empty-state" id="applicationsEmptyState" style="display: none;">
+          <i class="fas fa-inbox"></i>
+          <h3>No Applications Found</h3>
+          <p>Applications will appear here once submitted</p>
+        </div>
+      </div>
+
+      <!-- DOCUMENT VERIFICATION TAB -->
+      <div id="documents" class="tab-content">
+        <!-- Filters -->
+        <div class="filters-bar">
+          <div class="filter-group">
+            <label><i class="fas fa-filter"></i> Filter:</label>
+            <select id="docStatusFilter" onchange="filterDocuments()">
+              <option value="">All Documents</option>
+              <option value="pending">Pending Verification</option>
+              <option value="verified">Verified</option>
+              <option value="rejected">Rejected</option>
+            </select>
+          </div>
+          <div class="filter-group">
+            <input type="text" id="searchDocuments" placeholder="Search by application ID..." onkeyup="filterDocuments()">
+          </div>
+        </div>
+
+        <!-- Documents Table -->
+        <div class="table-container">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th><i class="fas fa-hashtag"></i> Application ID</th>
+                <th><i class="fas fa-user"></i> Student Name</th>
+                <th><i class="fas fa-file"></i> Document Type</th>
+                <th><i class="fas fa-calendar"></i> Uploaded Date</th>
+                <th><i class="fas fa-info-circle"></i> Status</th>
+                <th><i class="fas fa-cog"></i> Actions</th>
+              </tr>
+            </thead>
+            <tbody id="documentsTableBody">
+              <!-- Dynamic content -->
+            </tbody>
+          </table>
+        </div>
+
+        <!-- Empty State -->
+        <div class="empty-state" id="documentsEmptyState" style="display: none;">
+          <i class="fas fa-file-check"></i>
+          <h3>No Documents Found</h3>
+          <p>Documents will appear here once uploaded</p>
+        </div>
+      </div>
+
+      <!-- ADMISSION FEES TAB -->
+      <div id="fees" class="tab-content">
+        <!-- Filters -->
+        <div class="filters-bar">
+          <div class="filter-group">
+            <label><i class="fas fa-filter"></i> Filter:</label>
+            <select id="feeStatusFilter" onchange="filterFees()">
+              <option value="">All Payments</option>
+              <option value="pending">Pending</option>
+              <option value="paid">Paid</option>
+              <option value="partial">Partial</option>
+            </select>
+          </div>
+          <div class="filter-group">
+            <input type="text" id="searchFees" placeholder="Search by application ID..." onkeyup="filterFees()">
+          </div>
+        </div>
+
+        <!-- Fees Table -->
+        <div class="table-container">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th><i class="fas fa-hashtag"></i> Application ID</th>
+                <th><i class="fas fa-user"></i> Student Name</th>
+                <th><i class="fas fa-graduation-cap"></i> Class</th>
+                <th><i class="fas fa-rupee-sign"></i> Total Fee</th>
+                <th><i class="fas fa-rupee-sign"></i> Paid Amount</th>
+                <th><i class="fas fa-rupee-sign"></i> Due Amount</th>
+                <th><i class="fas fa-info-circle"></i> Status</th>
+                <th><i class="fas fa-cog"></i> Actions</th>
+              </tr>
+            </thead>
+            <tbody id="feesTableBody">
+              <!-- Dynamic content -->
+            </tbody>
+          </table>
+        </div>
+
+        <!-- Empty State -->
+        <div class="empty-state" id="feesEmptyState" style="display: none;">
+          <i class="fas fa-money-bill-wave"></i>
+          <h3>No Fee Records Found</h3>
+          <p>Fee records will appear here once applications are processed</p>
+        </div>
+      </div>
+
+      <!-- WAITING LIST TAB -->
+      <div id="waiting-list" class="tab-content">
+        <!-- Filters -->
+        <div class="filters-bar">
+          <div class="filter-group">
+            <label><i class="fas fa-filter"></i> Filter:</label>
+            <select id="waitingClassFilter" onchange="filterWaitingList()">
+              <option value="">All Classes</option>
+              <option value="Class 6">Class 6</option>
+              <option value="Class 7">Class 7</option>
+              <option value="Class 8">Class 8</option>
+              <option value="Class 9">Class 9</option>
+              <option value="Class 10">Class 10</option>
+              <option value="PU">PU</option>
+              <option value="Degree">Degree</option>
+              <option value="Master">Master</option>
+            </select>
+          </div>
+          <div class="filter-group">
+            <input type="text" id="searchWaitingList" placeholder="Search by name or ID..." onkeyup="filterWaitingList()">
+          </div>
+        </div>
+
+        <!-- Waiting List Table -->
+        <div class="table-container">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th><i class="fas fa-sort-numeric-down"></i> Position</th>
+                <th><i class="fas fa-hashtag"></i> Application ID</th>
+                <th><i class="fas fa-user"></i> Student Name</th>
+                <th><i class="fas fa-graduation-cap"></i> Class</th>
+                <th><i class="fas fa-calendar"></i> Applied Date</th>
+                <th><i class="fas fa-info-circle"></i> Status</th>
+                <th><i class="fas fa-cog"></i> Actions</th>
+              </tr>
+            </thead>
+            <tbody id="waitingListTableBody">
+              <!-- Dynamic content -->
+            </tbody>
+          </table>
+        </div>
+
+        <!-- Empty State -->
+        <div class="empty-state" id="waitingListEmptyState" style="display: none;">
+          <i class="fas fa-clock"></i>
+          <h3>No Waiting List Entries</h3>
+          <p>Students on waiting list will appear here</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- VIEW APPLICATION MODAL -->
+  <div class="modal" id="viewApplicationModal">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h3><i class="fas fa-eye"></i> Application Details</h3>
+        <button class="close-modal" onclick="closeViewModal()">
+          <i class="fas fa-times"></i>
+        </button>
+      </div>
+      <div id="applicationDetails">
+        <!-- Dynamic content -->
+      </div>
+    </div>
+  </div>
+
+  <!-- DOCUMENT VIEW MODAL -->
+  <div class="modal" id="documentViewModal">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h3><i class="fas fa-file-pdf"></i> Document Preview</h3>
+        <button class="close-modal" onclick="closeDocumentModal()">
+          <i class="fas fa-times"></i>
+        </button>
+      </div>
+      <div id="documentPreview">
+        <!-- Dynamic content -->
+      </div>
+      <div style="margin-top: 20px; display: flex; gap: 10px; justify-content: flex-end;">
+        <button class="btn btn-success btn-sm" onclick="verifyDocument(true)">
+          <i class="fas fa-check"></i> Verify
+        </button>
+        <button class="btn btn-danger btn-sm" onclick="verifyDocument(false)">
+          <i class="fas fa-times"></i> Reject
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- PAYMENT MODAL -->
+  <div class="modal" id="paymentModal">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h3><i class="fas fa-money-bill-wave"></i> Collect Admission Fee</h3>
+        <button class="close-modal" onclick="closePaymentModal()">
+          <i class="fas fa-times"></i>
+        </button>
+      </div>
+      <form id="paymentForm" onsubmit="processPayment(event)">
+        <div class="form-group">
+          <label>Application ID</label>
+          <input type="text" id="paymentAppId" readonly>
+        </div>
+        <div class="form-group">
+          <label>Student Name</label>
+          <input type="text" id="paymentStudentName" readonly>
+        </div>
+        <div class="form-group">
+          <label>Total Fee (₹)</label>
+          <input type="number" id="paymentTotalFee" readonly>
+        </div>
+        <div class="form-group">
+          <label>Amount Paid (₹) <span class="required">*</span></label>
+          <input type="number" id="paymentAmount" required min="1" step="0.01">
+        </div>
+        <div class="form-group">
+          <label>Payment Mode <span class="required">*</span></label>
+          <select id="paymentMode" required>
+            <option value="">Select Payment Mode</option>
+            <option value="Cash">Cash</option>
+            <option value="Cheque">Cheque</option>
+            <option value="Online Transfer">Online Transfer</option>
+            <option value="UPI">UPI</option>
+            <option value="Card">Card</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Payment Date <span class="required">*</span></label>
+          <input type="date" id="paymentDate" required>
+        </div>
+        <div class="form-group">
+          <label>Transaction ID/Reference</label>
+          <input type="text" id="transactionId" placeholder="Enter transaction reference">
+        </div>
+        <div style="margin-top: 20px; display: flex; gap: 10px; justify-content: flex-end;">
+          <button type="button" class="btn btn-danger" onclick="closePaymentModal()">
+            <i class="fas fa-times"></i> Cancel
+          </button>
+          <button type="submit" class="btn btn-success">
+            <i class="fas fa-check"></i> Process Payment
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ALERT POPUP -->
+  <div class="alert-popup" id="alertPopup">
+    <div class="alert-popup-content">
+      <div class="alert-popup-header">
+        <div class="alert-popup-icon" id="alertIcon">
+          <i id="alertIconClass"></i>
+        </div>
+        <div class="alert-popup-title" id="alertTitle">Title</div>
+        <button class="alert-popup-close" onclick="closeAlertPopup()">
+          <i class="fas fa-times"></i>
+        </button>
+      </div>
+      <div class="alert-popup-body">
+        <p class="alert-popup-message" id="alertMessage">Message</p>
+      </div>
+      <div class="alert-popup-footer">
+        <button class="alert-popup-btn alert-popup-btn-primary" onclick="closeAlertPopup()">
+          <i class="fas fa-check"></i> OK
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Include the authentication system -->
+  <script src="../js/user-session.js"></script>
+  <script src="../js/professional-logout.js"></script>
+  
+  <script>
+    // Global state
+    let applications = [];
+    let documents = [];
+    let feeRecords = [];
+    let waitingList = [];
+    let uploadedDocuments = {};
+
+    // Initialize
+    document.addEventListener('DOMContentLoaded', function() {
+      setupSidebarToggle();
+      loadApplications();
+      loadDocuments();
+      loadFeeRecords();
+      loadWaitingList();
+      
+      // Set default payment date
+      document.getElementById('paymentDate').valueAsDate = new Date();
+    });
+
+    // Sidebar toggle
+    function setupSidebarToggle() {
+      const sidebar = document.getElementById('sidebar');
+      const menuToggle = document.getElementById('menuToggle');
+      const sidebarOverlay = document.getElementById('sidebarOverlay');
+      let menuOpen = false;
+
+      function openSidebar() {
+        menuOpen = true;
+        sidebar.classList.add('open');
+        menuToggle.classList.add('menu-open');
+        sidebarOverlay.classList.add('active');
+      }
+
+      function closeSidebar() {
+        menuOpen = false;
+        sidebar.classList.remove('open');
+        menuToggle.classList.remove('menu-open');
+        sidebarOverlay.classList.remove('active');
+      }
+
+      menuToggle.addEventListener('click', function(e) {
+        e.stopPropagation();
+        if (!menuOpen) openSidebar();
+        else closeSidebar();
+      });
+
+      sidebarOverlay.addEventListener('click', function() {
+        closeSidebar();
+      });
+
+      window.addEventListener('resize', function() {
+        if (window.innerWidth > 991 && menuOpen) closeSidebar();
+      });
+
+      sidebar.querySelectorAll('a').forEach(a => {
+        a.onclick = () => { if (window.innerWidth <= 991) closeSidebar(); };
+      });
+    }
+
+    // Tab switching
+    function switchTab(tabName) {
+      // Hide all tabs
+      document.querySelectorAll('.tab-content').forEach(tab => {
+        tab.classList.remove('active');
+      });
+      document.querySelectorAll('.tab').forEach(tab => {
+        tab.classList.remove('active');
+      });
+
+      // Show selected tab
+      document.getElementById(tabName).classList.add('active');
+      event.target.closest('.tab').classList.add('active');
+    }
+
+    // Handle document upload
+    function handleDocumentUpload(docType, input) {
+      const file = input.files[0];
+      if (!file) return;
+
+      const fileSize = file.size / 1024 / 1024; // MB
+      if (fileSize > 5) {
+        showAlert('File size should be less than 5MB', 'error', 'File Too Large');
+        input.value = '';
+        return;
+      }
+
+      uploadedDocuments[docType] = {
+        file: file,
+        name: file.name,
+        size: fileSize.toFixed(2) + ' MB',
+        type: file.type
+      };
+
+      // Display uploaded file
+      const listDiv = document.getElementById(docType + 'List');
+      listDiv.innerHTML = `
+        <div class="document-item">
+          <i class="fas fa-file-pdf"></i>
+          <span>${file.name}</span>
+          <span class="doc-status status-pending">Uploaded</span>
+          <button class="btn btn-danger btn-sm" onclick="removeDocument('${docType}')">
+            <i class="fas fa-trash"></i>
+          </button>
+        </div>
+      `;
+    }
+
+    // Remove document
+    function removeDocument(docType) {
+      delete uploadedDocuments[docType];
+      document.getElementById(docType).value = '';
+      document.getElementById(docType + 'List').innerHTML = '';
+    }
+
+    // Submit admission form
+    function submitAdmissionForm(event) {
+      event.preventDefault();
+
+      // Validate required documents
+      const requiredDocs = ['birthCertificate', 'marksCard', 'idProof', 'photo'];
+      const missingDocs = requiredDocs.filter(doc => !uploadedDocuments[doc]);
+
+      if (missingDocs.length > 0) {
+        showAlert('Please upload all required documents', 'warning', 'Missing Documents');
+        return;
+      }
+
+      // Collect form data
+      const formData = {
+        applicationId: 'APP' + Date.now(),
+        studentName: document.getElementById('studentName').value,
+        dateOfBirth: document.getElementById('dateOfBirth').value,
+        gender: document.getElementById('gender').value,
+        email: document.getElementById('email').value,
+        phone: document.getElementById('phone').value,
+        applyingClass: document.getElementById('applyingClass').value,
+        academicYear: document.getElementById('academicYear').value,
+        appliedDate: new Date().toISOString().split('T')[0],
+        status: 'pending',
+        documents: uploadedDocuments
+      };
+
+      // TODO: Send to API
+      // await fetch('YOUR_API_ENDPOINT/admissions', {
+      //   method: 'POST',
+      //   headers: { 'Content-Type': 'application/json' },
+      //   body: JSON.stringify(formData)
+      // });
+
+      // Add to local storage for demo
+      applications.push(formData);
+      localStorage.setItem('admissionApplications', JSON.stringify(applications));
+
+      showAlert(
+        `Application submitted successfully! Application ID: ${formData.applicationId}`,
+        'success',
+        'Application Submitted'
+      );
+
+      // Reset form
+      document.getElementById('admissionForm').reset();
+      Object.keys(uploadedDocuments).forEach(key => {
+        removeDocument(key);
+      });
+
+      // Refresh applications list
+      loadApplications();
+      switchTab('applications');
+    }
+
+    // Load applications
+    function loadApplications() {
+      // TODO: Fetch from API
+      // const response = await fetch('YOUR_API_ENDPOINT/admissions');
+      // applications = await response.json();
+
+      // Load from localStorage for demo
+      const stored = localStorage.getItem('admissionApplications');
+      if (stored) {
+        applications = JSON.parse(stored);
+      }
+
+      displayApplications();
+    }
+
+    // Display applications
+    function displayApplications() {
+      const tbody = document.getElementById('applicationsTableBody');
+      const emptyState = document.getElementById('applicationsEmptyState');
+
+      if (applications.length === 0) {
+        tbody.innerHTML = '';
+        emptyState.style.display = 'block';
+        return;
+      }
+
+      emptyState.style.display = 'none';
+      tbody.innerHTML = applications.map(app => `
+        <tr>
+          <td class="student-id">${app.applicationId}</td>
+          <td class="student-name">${app.studentName}</td>
+          <td>${app.applyingClass}</td>
+          <td>${formatDate(app.appliedDate)}</td>
+          <td><span class="status-badge status-${app.status}">${app.status.charAt(0).toUpperCase() + app.status.slice(1)}</span></td>
+          <td>
+            <button class="btn btn-info btn-sm" onclick="viewApplication('${app.applicationId}')">
+              <i class="fas fa-eye"></i> View
+            </button>
+            ${app.status === 'pending' ? `
+              <button class="btn btn-success btn-sm" onclick="approveApplication('${app.applicationId}')">
+                <i class="fas fa-check"></i> Approve
+              </button>
+              <button class="btn btn-danger btn-sm" onclick="rejectApplication('${app.applicationId}')">
+                <i class="fas fa-times"></i> Reject
+              </button>
+            ` : ''}
+          </td>
+        </tr>
+      `).join('');
+    }
+
+    // Filter applications
+    function filterApplications() {
+      const statusFilter = document.getElementById('statusFilter').value;
+      const classFilter = document.getElementById('classFilter').value;
+      const searchTerm = document.getElementById('searchApplications').value.toLowerCase();
+
+      let filtered = applications.filter(app => {
+        const matchStatus = !statusFilter || app.status === statusFilter;
+        const matchClass = !classFilter || app.applyingClass === classFilter;
+        const matchSearch = !searchTerm || 
+          app.studentName.toLowerCase().includes(searchTerm) ||
+          app.applicationId.toLowerCase().includes(searchTerm);
+        return matchStatus && matchClass && matchSearch;
+      });
+
+      const tbody = document.getElementById('applicationsTableBody');
+      if (filtered.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="6" style="text-align: center; padding: 40px;">No applications found</td></tr>';
+      } else {
+        tbody.innerHTML = filtered.map(app => `
+          <tr>
+            <td class="student-id">${app.applicationId}</td>
+            <td class="student-name">${app.studentName}</td>
+            <td>${app.applyingClass}</td>
+            <td>${formatDate(app.appliedDate)}</td>
+            <td><span class="status-badge status-${app.status}">${app.status.charAt(0).toUpperCase() + app.status.slice(1)}</span></td>
+            <td>
+              <button class="btn btn-info btn-sm" onclick="viewApplication('${app.applicationId}')">
+                <i class="fas fa-eye"></i> View
+              </button>
+            </td>
+          </tr>
+        `).join('');
+      }
+    }
+
+    // View application
+    function viewApplication(appId) {
+      const app = applications.find(a => a.applicationId === appId);
+      if (!app) return;
+
+      document.getElementById('applicationDetails').innerHTML = `
+        <div style="display: grid; gap: 15px;">
+          <div><strong>Application ID:</strong> ${app.applicationId}</div>
+          <div><strong>Student Name:</strong> ${app.studentName}</div>
+          <div><strong>Date of Birth:</strong> ${formatDate(app.dateOfBirth)}</div>
+          <div><strong>Gender:</strong> ${app.gender}</div>
+          <div><strong>Email:</strong> ${app.email}</div>
+          <div><strong>Phone:</strong> ${app.phone}</div>
+          <div><strong>Applying Class:</strong> ${app.applyingClass}</div>
+          <div><strong>Academic Year:</strong> ${app.academicYear}</div>
+          <div><strong>Applied Date:</strong> ${formatDate(app.appliedDate)}</div>
+          <div><strong>Status:</strong> <span class="status-badge status-${app.status}">${app.status.charAt(0).toUpperCase() + app.status.slice(1)}</span></div>
+        </div>
+      `;
+      document.getElementById('viewApplicationModal').classList.add('active');
+    }
+
+    // Approve application
+    function approveApplication(appId) {
+      const app = applications.find(a => a.applicationId === appId);
+      if (app) {
+        app.status = 'approved';
+        localStorage.setItem('admissionApplications', JSON.stringify(applications));
+        displayApplications();
+        showAlert('Application approved successfully', 'success', 'Approved');
+      }
+    }
+
+    // Reject application
+    function rejectApplication(appId) {
+      const app = applications.find(a => a.applicationId === appId);
+      if (app) {
+        app.status = 'rejected';
+        localStorage.setItem('admissionApplications', JSON.stringify(applications));
+        displayApplications();
+        showAlert('Application rejected', 'error', 'Rejected');
+      }
+    }
+
+    // Load documents
+    function loadDocuments() {
+      // TODO: Fetch from API
+      documents = applications.flatMap(app => {
+        return Object.keys(app.documents || {}).map(docType => ({
+          applicationId: app.applicationId,
+          studentName: app.studentName,
+          documentType: docType,
+          uploadedDate: app.appliedDate,
+          status: 'pending'
+        }));
+      });
+      displayDocuments();
+    }
+
+    // Display documents
+    function displayDocuments() {
+      const tbody = document.getElementById('documentsTableBody');
+      const emptyState = document.getElementById('documentsEmptyState');
+
+      if (documents.length === 0) {
+        tbody.innerHTML = '';
+        emptyState.style.display = 'block';
+        return;
+      }
+
+      emptyState.style.display = 'none';
+      tbody.innerHTML = documents.map(doc => `
+        <tr>
+          <td class="student-id">${doc.applicationId}</td>
+          <td class="student-name">${doc.studentName}</td>
+          <td>${doc.documentType.replace(/([A-Z])/g, ' $1').trim()}</td>
+          <td>${formatDate(doc.uploadedDate)}</td>
+          <td><span class="status-badge status-${doc.status}">${doc.status.charAt(0).toUpperCase() + doc.status.slice(1)}</span></td>
+          <td>
+            <button class="btn btn-info btn-sm" onclick="viewDocument('${doc.applicationId}', '${doc.documentType}')">
+              <i class="fas fa-eye"></i> View
+            </button>
+            ${doc.status === 'pending' ? `
+              <button class="btn btn-success btn-sm" onclick="verifyDocumentById('${doc.applicationId}', '${doc.documentType}', true)">
+                <i class="fas fa-check"></i> Verify
+              </button>
+              <button class="btn btn-danger btn-sm" onclick="verifyDocumentById('${doc.applicationId}', '${doc.documentType}', false)">
+                <i class="fas fa-times"></i> Reject
+              </button>
+            ` : ''}
+          </td>
+        </tr>
+      `).join('');
+    }
+
+    // Filter documents
+    function filterDocuments() {
+      const statusFilter = document.getElementById('docStatusFilter').value;
+      const searchTerm = document.getElementById('searchDocuments').value.toLowerCase();
+
+      let filtered = documents.filter(doc => {
+        const matchStatus = !statusFilter || doc.status === statusFilter;
+        const matchSearch = !searchTerm || doc.applicationId.toLowerCase().includes(searchTerm);
+        return matchStatus && matchSearch;
+      });
+
+      const tbody = document.getElementById('documentsTableBody');
+      if (filtered.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="6" style="text-align: center; padding: 40px;">No documents found</td></tr>';
+      } else {
+        tbody.innerHTML = filtered.map(doc => `
+          <tr>
+            <td class="student-id">${doc.applicationId}</td>
+            <td class="student-name">${doc.studentName}</td>
+            <td>${doc.documentType.replace(/([A-Z])/g, ' $1').trim()}</td>
+            <td>${formatDate(doc.uploadedDate)}</td>
+            <td><span class="status-badge status-${doc.status}">${doc.status.charAt(0).toUpperCase() + doc.status.slice(1)}</span></td>
+            <td>
+              <button class="btn btn-info btn-sm" onclick="viewDocument('${doc.applicationId}', '${doc.documentType}')">
+                <i class="fas fa-eye"></i> View
+              </button>
+            </td>
+          </tr>
+        `).join('');
+      }
+    }
+
+    // View document
+    function viewDocument(appId, docType) {
+      document.getElementById('documentPreview').innerHTML = `
+        <div style="text-align: center; padding: 20px;">
+          <i class="fas fa-file-pdf" style="font-size: 4rem; color: var(--primary); margin-bottom: 15px;"></i>
+          <p><strong>Application ID:</strong> ${appId}</p>
+          <p><strong>Document Type:</strong> ${docType.replace(/([A-Z])/g, ' $1').trim()}</p>
+          <p style="color: #666; margin-top: 10px;">Document preview will be displayed here</p>
+        </div>
+      `;
+      document.getElementById('documentViewModal').classList.add('active');
+    }
+
+    // Verify document
+    function verifyDocument(verified) {
+      // Implementation for verifying document
+      showAlert(
+        verified ? 'Document verified successfully' : 'Document rejected',
+        verified ? 'success' : 'error',
+        verified ? 'Verified' : 'Rejected'
+      );
+      closeDocumentModal();
+      loadDocuments();
+    }
+
+    // Verify document by ID
+    function verifyDocumentById(appId, docType, verified) {
+      const doc = documents.find(d => d.applicationId === appId && d.documentType === docType);
+      if (doc) {
+        doc.status = verified ? 'verified' : 'rejected';
+        displayDocuments();
+        showAlert(
+          verified ? 'Document verified successfully' : 'Document rejected',
+          verified ? 'success' : 'error',
+          verified ? 'Verified' : 'Rejected'
+        );
+      }
+    }
+
+    // Load fee records
+    function loadFeeRecords() {
+      // TODO: Fetch from API
+      feeRecords = applications.filter(app => app.status === 'approved').map(app => ({
+        applicationId: app.applicationId,
+        studentName: app.studentName,
+        class: app.applyingClass,
+        totalFee: 5000,
+        paidAmount: 0,
+        dueAmount: 5000,
+        status: 'pending'
+      }));
+      displayFeeRecords();
+    }
+
+    // Display fee records
+    function displayFeeRecords() {
+      const tbody = document.getElementById('feesTableBody');
+      const emptyState = document.getElementById('feesEmptyState');
+
+      if (feeRecords.length === 0) {
+        tbody.innerHTML = '';
+        emptyState.style.display = 'block';
+        return;
+      }
+
+      emptyState.style.display = 'none';
+      tbody.innerHTML = feeRecords.map(fee => `
+        <tr>
+          <td class="student-id">${fee.applicationId}</td>
+          <td class="student-name">${fee.studentName}</td>
+          <td>${fee.class}</td>
+          <td>₹${fee.totalFee.toLocaleString()}</td>
+          <td>₹${fee.paidAmount.toLocaleString()}</td>
+          <td>₹${fee.dueAmount.toLocaleString()}</td>
+          <td><span class="status-badge status-${fee.status}">${fee.status.charAt(0).toUpperCase() + fee.status.slice(1)}</span></td>
+          <td>
+            <button class="btn btn-success btn-sm" onclick="openPaymentModal('${fee.applicationId}')">
+              <i class="fas fa-money-bill-wave"></i> Collect Fee
+            </button>
+          </td>
+        </tr>
+      `).join('');
+    }
+
+    // Filter fees
+    function filterFees() {
+      const statusFilter = document.getElementById('feeStatusFilter').value;
+      const searchTerm = document.getElementById('searchFees').value.toLowerCase();
+
+      let filtered = feeRecords.filter(fee => {
+        const matchStatus = !statusFilter || fee.status === statusFilter;
+        const matchSearch = !searchTerm || fee.applicationId.toLowerCase().includes(searchTerm);
+        return matchStatus && matchSearch;
+      });
+
+      const tbody = document.getElementById('feesTableBody');
+      if (filtered.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="8" style="text-align: center; padding: 40px;">No fee records found</td></tr>';
+      } else {
+        tbody.innerHTML = filtered.map(fee => `
+          <tr>
+            <td class="student-id">${fee.applicationId}</td>
+            <td class="student-name">${fee.studentName}</td>
+            <td>${fee.class}</td>
+            <td>₹${fee.totalFee.toLocaleString()}</td>
+            <td>₹${fee.paidAmount.toLocaleString()}</td>
+            <td>₹${fee.dueAmount.toLocaleString()}</td>
+            <td><span class="status-badge status-${fee.status}">${fee.status.charAt(0).toUpperCase() + fee.status.slice(1)}</span></td>
+            <td>
+              <button class="btn btn-success btn-sm" onclick="openPaymentModal('${fee.applicationId}')">
+                <i class="fas fa-money-bill-wave"></i> Collect Fee
+              </button>
+            </td>
+          </tr>
+        `).join('');
+      }
+    }
+
+    // Open payment modal
+    function openPaymentModal(appId) {
+      const fee = feeRecords.find(f => f.applicationId === appId);
+      if (!fee) return;
+
+      document.getElementById('paymentAppId').value = fee.applicationId;
+      document.getElementById('paymentStudentName').value = fee.studentName;
+      document.getElementById('paymentTotalFee').value = fee.totalFee;
+      document.getElementById('paymentAmount').max = fee.dueAmount;
+      document.getElementById('paymentModal').classList.add('active');
+    }
+
+    // Process payment
+    function processPayment(event) {
+      event.preventDefault();
+      const appId = document.getElementById('paymentAppId').value;
+      const amount = parseFloat(document.getElementById('paymentAmount').value);
+
+      const fee = feeRecords.find(f => f.applicationId === appId);
+      if (fee) {
+        fee.paidAmount += amount;
+        fee.dueAmount = fee.totalFee - fee.paidAmount;
+        fee.status = fee.dueAmount === 0 ? 'paid' : (fee.paidAmount > 0 ? 'partial' : 'pending');
+
+        displayFeeRecords();
+        closePaymentModal();
+        showAlert('Payment processed successfully', 'success', 'Payment Received');
+      }
+    }
+
+    // Load waiting list
+    function loadWaitingList() {
+      // TODO: Fetch from API
+      waitingList = applications
+        .filter(app => app.status === 'waiting')
+        .map((app, index) => ({
+          ...app,
+          position: index + 1
+        }));
+      displayWaitingList();
+    }
+
+    // Display waiting list
+    function displayWaitingList() {
+      const tbody = document.getElementById('waitingListTableBody');
+      const emptyState = document.getElementById('waitingListEmptyState');
+
+      if (waitingList.length === 0) {
+        tbody.innerHTML = '';
+        emptyState.style.display = 'block';
+        return;
+      }
+
+      emptyState.style.display = 'none';
+      tbody.innerHTML = waitingList.map(item => `
+        <tr>
+          <td><strong>#${item.position}</strong></td>
+          <td class="student-id">${item.applicationId}</td>
+          <td class="student-name">${item.studentName}</td>
+          <td>${item.applyingClass}</td>
+          <td>${formatDate(item.appliedDate)}</td>
+          <td><span class="status-badge status-waiting">Waiting List</span></td>
+          <td>
+            <button class="btn btn-success btn-sm" onclick="promoteFromWaitingList('${item.applicationId}')">
+              <i class="fas fa-arrow-up"></i> Promote
+            </button>
+          </td>
+        </tr>
+      `).join('');
+    }
+
+    // Filter waiting list
+    function filterWaitingList() {
+      const classFilter = document.getElementById('waitingClassFilter').value;
+      const searchTerm = document.getElementById('searchWaitingList').value.toLowerCase();
+
+      let filtered = waitingList.filter(item => {
+        const matchClass = !classFilter || item.applyingClass === classFilter;
+        const matchSearch = !searchTerm || 
+          item.studentName.toLowerCase().includes(searchTerm) ||
+          item.applicationId.toLowerCase().includes(searchTerm);
+        return matchClass && matchSearch;
+      });
+
+      const tbody = document.getElementById('waitingListTableBody');
+      if (filtered.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="7" style="text-align: center; padding: 40px;">No waiting list entries found</td></tr>';
+      } else {
+        tbody.innerHTML = filtered.map(item => `
+          <tr>
+            <td><strong>#${item.position}</strong></td>
+            <td class="student-id">${item.applicationId}</td>
+            <td class="student-name">${item.studentName}</td>
+            <td>${item.applyingClass}</td>
+            <td>${formatDate(item.appliedDate)}</td>
+            <td><span class="status-badge status-waiting">Waiting List</span></td>
+            <td>
+              <button class="btn btn-success btn-sm" onclick="promoteFromWaitingList('${item.applicationId}')">
+                <i class="fas fa-arrow-up"></i> Promote
+              </button>
+            </td>
+          </tr>
+        `).join('');
+      }
+    }
+
+    // Promote from waiting list
+    function promoteFromWaitingList(appId) {
+      const app = applications.find(a => a.applicationId === appId);
+      if (app) {
+        app.status = 'approved';
+        localStorage.setItem('admissionApplications', JSON.stringify(applications));
+        loadApplications();
+        loadWaitingList();
+        loadFeeRecords();
+        showAlert('Student promoted from waiting list', 'success', 'Promoted');
+      }
+    }
+
+    // Modal functions
+    function closeViewModal() {
+      document.getElementById('viewApplicationModal').classList.remove('active');
+    }
+
+    function closeDocumentModal() {
+      document.getElementById('documentViewModal').classList.remove('active');
+    }
+
+    function closePaymentModal() {
+      document.getElementById('paymentModal').classList.remove('active');
+      document.getElementById('paymentForm').reset();
+    }
+
+    // Alert popup functions
+    function showAlert(message, type = 'info', title = 'Notification') {
+      const popup = document.getElementById('alertPopup');
+      const icon = document.getElementById('alertIcon');
+      const iconClass = document.getElementById('alertIconClass');
+      const titleEl = document.getElementById('alertTitle');
+      const messageEl = document.getElementById('alertMessage');
+
+      icon.className = 'alert-popup-icon ' + type;
+      switch(type) {
+        case 'success':
+          iconClass.className = 'fas fa-check-circle';
+          break;
+        case 'error':
+          iconClass.className = 'fas fa-exclamation-circle';
+          break;
+        case 'warning':
+          iconClass.className = 'fas fa-exclamation-triangle';
+          break;
+        default:
+          iconClass.className = 'fas fa-info-circle';
+      }
+
+      titleEl.textContent = title;
+      messageEl.textContent = message;
+      popup.classList.add('active');
+    }
+
+    function closeAlertPopup() {
+      document.getElementById('alertPopup').classList.remove('active');
+    }
+
+    // Utility functions
+    function formatDate(dateString) {
+      if (!dateString) return '-';
+      const date = new Date(dateString);
+      return date.toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' });
+    }
+
+    // Logout function
+    function logout() {
+      if (window.ProfessionalLogout) {
+        window.ProfessionalLogout.logout();
+      } else {
+        window.location.href = '../login.html';
+      }
+    }
+
+    // Authentication check
+    document.addEventListener('DOMContentLoaded', function() {
+      setTimeout(() => {
+        if (window.UserSession) {
+          const userData = window.UserSession.getUserData();
+          if (userData && userData.isAuthenticated) {
+            if (userData.userType !== 'admin') {
+              showAlert('This module is restricted to administrators only.', 'error', 'Access Denied');
+              setTimeout(() => {
+                window.UserSession.clearUserData();
+                window.location.href = '../login.html';
+              }, 2000);
+              return;
+            }
+            console.log('✅ User authenticated:', userData.displayName);
+          } else {
+            window.location.href = '../login.html';
+          }
+        } else {
+          window.location.href = '../login.html';
+        }
+      }, 100);
+    });
+
+    // Close modals on overlay click
+    document.getElementById('viewApplicationModal').addEventListener('click', function(e) {
+      if (e.target === this) closeViewModal();
+    });
+    document.getElementById('documentViewModal').addEventListener('click', function(e) {
+      if (e.target === this) closeDocumentModal();
+    });
+    document.getElementById('paymentModal').addEventListener('click', function(e) {
+      if (e.target === this) closePaymentModal();
+    });
+    document.getElementById('alertPopup').addEventListener('click', function(e) {
+      if (e.target === this) closeAlertPopup();
+    });
+  </script>
+</body>
+</html>
+

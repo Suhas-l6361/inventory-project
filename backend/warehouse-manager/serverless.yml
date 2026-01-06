@@ -1,0 +1,59 @@
+service: Warehouse-manager-roles
+
+provider:
+  name: aws
+  runtime: nodejs18.x
+  region: ap-south-1
+  memorySize: 1024
+  timeout: 10
+  iamRoleStatements:
+    - Effect: Allow
+      Action:
+        - lambda:InvokeFunction
+        - logs:CreateLogGroup
+        - logs:CreateLogStream
+        - logs:PutLogEvents
+      Resource: "*"
+
+functions:
+
+  stock_in:
+    handler: stock_in.handler
+    events:
+      - http:
+          path: stock-in
+          method: ANY
+          cors: true
+
+  stock_in_manual:
+    handler: stock_in_manual.handler
+    events:
+      - http:
+          path: stock-in-manual
+          method: ANY
+          cors: true
+
+  stock_out_dispatch:
+    handler: stock_out_dispatch.handler
+    events:
+      - http:
+          path: stock-out-dispatch
+          method: ANY
+          cors: true
+
+plugins:
+  - serverless-offline
+
+package:
+  patterns:
+    - '!**/.git/**'
+    - '!**/.serverless/**'
+    - '!**/.vscode/**'
+    - '!**/.env'
+    - '!**/.env.*'
+    - '!**/README.md'
+    - '!**/*.md'
+    - '!**/package-lock.json'
+    - '!**/yarn.lock'
+    - '!**/.DS_Store'
+    - 'node_modules/**'

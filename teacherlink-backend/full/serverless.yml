@@ -1,0 +1,84 @@
+service: full-api
+
+provider:
+  name: aws
+  runtime: nodejs18.x
+  region: ap-south-1
+  memorySize: 1024
+  timeout: 10
+  environment:
+    STAGE: ${opt:stage, 'dev'}
+    FIREBASE_SA_JSON: ${file(./serviceAccount.json):FIREBASE_SA_JSON}
+  iamRoleStatements:
+    - Effect: Allow
+      Action:
+        - lambda:InvokeFunction
+        - logs:CreateLogGroup
+        - logs:CreateLogStream
+        - logs:PutLogEvents
+      Resource: "*"
+
+functions:
+  fullapi:
+    handler: fullapi.handler
+    events:
+      - http:
+          path: fullapi
+          method: get
+          cors: true
+  change:
+    handler: change.handler
+    events:
+      - http:
+          path: change
+          method: get
+          cors: true
+  candidate_details:
+    handler: candidate_details.handler
+    events:
+      - http:
+          path: candidate_details_byid
+          method: post
+          cors: true
+
+  organisation:
+    handler: organisation.handler
+    events:
+      - http:
+          path: organisation
+          method: any
+          cors: true
+
+  mapdata:
+    handler: mapdata.handler
+    events:
+      - http:
+          path: mapdata
+          method: any
+          cors: true
+
+  postmap:
+    handler: postmap.handler
+    events:
+      - http:
+          path: postmap
+          method: post
+          cors: true
+
+  unlock:
+    handler: unlock.handler
+    events:
+      - http:
+          path: unlock_details
+          method: post
+          cors: true
+  anotherProfileApprove:
+    handler: anotherProfileApprove.handler
+    events:
+      - http:
+          path: anotherProfileApprove_by
+          method: any
+          cors: true
+
+plugins:
+  - serverless-offline
